@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif: Strategi Algoritmik Dasar | Informatika Kelas XI SMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#081226',
+                            900: '#0F224A',
+                            800: '#17336D',
+                            700: '#1E4491',
+                        },
+                        skybrand: {
+                            50: '#F0F7FF',
+                            100: '#E0EFFE',
+                            200: '#BAE0FD',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        accent: {
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Animasi & Gaya Pendukung */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-page {
+            animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        .btn-pulse {
+            animation: pulseGlow 2.5s infinite;
+        }
+        /* Scrollbar halus */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+        /* Gaya Khusus Permainan Menara Hanoi */
+        .hanoi-peg {
+            position: relative;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            justify-content: flex-start;
+            height: 180px;
+            border-bottom: 10px solid #0F224A;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .hanoi-peg::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 155px;
+            background: #94A3B8;
+            border-radius: 6px 6px 0 0;
+            z-index: 0;
+        }
+        .hanoi-peg.selected-peg {
+            background-color: rgba(249, 115, 22, 0.12);
+            border-radius: 12px 12px 0 0;
+        }
+        .hanoi-disk {
+            z-index: 10;
+            height: 28px;
+            border-radius: 14px;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.75rem;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.18);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .hanoi-peg.selected-peg .hanoi-disk:last-child {
+            transform: translateY(-16px);
+            box-shadow: 0 10px 18px rgba(249, 115, 22, 0.45);
+            outline: 2px solid #F97316;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-accent-500 selection:text-white">
+
+    <!-- NOTIFIKASI TOAST (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVBAR UTAMA -->
+    <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('beranda')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-skybrand-500 to-accent-500 flex items-center justify-center shadow-md">
+                        <i class="fa-solid fa-microchip text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block leading-none">INFORMATIKA XI</span>
+                        <span class="text-xs text-skybrand-200 font-medium">Strategi Algoritmik Dasar</span>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
+                    <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </button>
+                    <button onclick="navigateTo('petunjuk')" data-nav="petunjuk" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass"></i> Petunjuk
+                    </button>
+                    <button onclick="navigateTo('materi')" data-nav="materi" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> Materi & Simulasi
+                    </button>
+                    <button onclick="navigateTo('perbandingan')" data-nav="perbandingan" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-scale-balanced"></i> Perbandingan
+                    </button>
+                    <button onclick="navigateTo('analisis')" data-nav="analisis" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-route"></i> Analisis Kasus
+                    </button>
+                    <button onclick="navigateTo('latihan')" data-nav="latihan" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-laptop-code"></i> Latihan LKPD
+                    </button>
+                    <button onclick="navigateTo('kuis')" data-nav="kuis" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check"></i> Kuis (15 Soal)
+                    </button>
+                    <button onclick="navigateTo('refleksi')" data-nav="refleksi" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> Refleksi
+                    </button>
+                </nav>
+
+                <!-- Indikator Progress Belajar & Tombol Mobile Menu -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-navy-800/90 border border-navy-700 px-3 py-1.5 rounded-full flex items-center gap-2" title="Progres Aktivitas Belajar Kamu">
+                        <div class="w-16 sm:w-24 bg-navy-950 h-2 rounded-full overflow-hidden">
+                            <div id="global-progress-bar" class="bg-gradient-to-r from-skybrand-500 to-accent-500 h-full transition-all duration-500" style="width: 10%"></div>
+                        </div>
+                        <span id="global-progress-text" class="text-xs font-bold text-accent-400">10%</span>
+                    </div>
+
+                    <button onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-white focus:outline-none" aria-label="Buka Menu">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile / Tablet Dropdown -->
+        <div id="mobile-nav" class="hidden xl:hidden bg-navy-950 border-t border-navy-800 px-4 py-3 space-y-1">
+            <button onclick="navigateTo('beranda'); toggleMobileMenu()" data-nav="beranda" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-house w-5"></i> Beranda</button>
+            <button onclick="navigateTo('petunjuk'); toggleMobileMenu()" data-nav="petunjuk" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-compass w-5"></i> Petunjuk Penggunaan</button>
+            <button onclick="navigateTo('materi'); toggleMobileMenu()" data-nav="materi" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-book-open w-5"></i> Materi & Simulasi Interaktif</button>
+            <button onclick="navigateTo('perbandingan'); toggleMobileMenu()" data-nav="perbandingan" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-scale-balanced w-5"></i> Perbandingan Strategi</button>
+            <button onclick="navigateTo('analisis'); toggleMobileMenu()" data-nav="analisis" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-route w-5"></i> Analisis & Justifikasi</button>
+            <button onclick="navigateTo('latihan'); toggleMobileMenu()" data-nav="latihan" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-laptop-code w-5"></i> Latihan LKPD Interaktif</button>
+            <button onclick="navigateTo('kuis'); toggleMobileMenu()" data-nav="kuis" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-clipboard-check w-5"></i> Kuis Evaluasi (15 Soal)</button>
+            <button onclick="navigateTo('refleksi'); toggleMobileMenu()" data-nav="refleksi" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-lightbulb w-5"></i> Refleksi Pembelajaran</button>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA DINAMIS -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 min-h-[calc(100vh-140px)]">
+
+        <!-- =====================================================================
+             1. HALAMAN BERANDA
+        ====================================================================== -->
+        <section id="page-beranda" class="page-section animate-page">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700 text-white p-6 sm:p-10 lg:p-12 shadow-xl border border-navy-700">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -top-24 -right-24 w-80 h-80 bg-skybrand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-accent-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-skybrand-200">
+                            <span class="px-2 py-0.5 rounded-full bg-accent-500 text-white text-xs font-bold">Kurikulum Merdeka</span>
+                            <span>Fase F • Kelas XI SMA • Berpikir Komputasional</span>
+                        </div>
+
+                        <div>
+                            <p class="text-accent-400 font-display font-bold tracking-wider uppercase text-xs sm:text-sm mb-1">MEDIA PEMBELAJARAN INTERAKTIF</p>
+                            <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight">
+                                Strategi Algoritmik Dasar
+                            </h1>
+                            <p class="mt-3 text-skybrand-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+                                Jelajahi empat jurus utama perancangan solusi komputasi: <strong class="text-white">Greedy, Knapsack, Dynamic Programming, dan Rekursi</strong>. Bandingkan efisiensi waktu eksekusi serta memori melalui simulasi interaktif!
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="navigateTo('materi')" class="btn-pulse bg-accent-500 hover:bg-accent-600 text-white font-display font-bold px-6 py-3.5 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2.5 text-sm sm:text-base">
+                                <i class="fa-solid fa-rocket"></i> MULAI BELAJAR
+                            </button>
+                            <button onclick="navigateTo('petunjuk')" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-5 py-3.5 rounded-xl transition flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-solid fa-circle-info"></i> Petunjuk Penggunaan
+                            </button>
+                        </div>
+
+                        <!-- Info Meta Singkat -->
+                        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/15 max-w-lg text-xs sm:text-sm">
+                            <div>
+                                <span class="text-skybrand-200 block">Mata Pelajaran</span>
+                                <strong class="font-bold text-white">Informatika</strong>
+                            </div>
+                            <div>
+                                <span class="text-skybrand-200 block">Jenjang / Kelas</span>
+                                <strong class="font-bold text-white">XI SMA / Fase F</strong>
+                            </div>
+                            <div>
+                                <span class="text-skybrand-200 block">Pendekatan</span>
+                                <strong class="font-bold text-accent-400">Pembelajaran Mendalam</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Interaktif Algoritma & Teknologi -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-md bg-navy-950/60 backdrop-blur-md border border-skybrand-500/30 rounded-2xl p-5 shadow-2xl animate-float">
+                            <svg viewBox="0 0 400 300" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Grid Latar -->
+                                <defs>
+                                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1E4491" stroke-width="0.7"/>
+                                    </pattern>
+                                    <linearGradient id="nodeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0EA5E9"/>
+                                        <stop offset="100%" stop-color="#0284C7"/>
+                                    </linearGradient>
+                                    <linearGradient id="nodeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FB923C"/>
+                                        <stop offset="100%" stop-color="#EA580C"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="400" height="300" rx="16" fill="#081226"/>
+                                <rect width="400" height="300" rx="16" fill="url(#grid)"/>
+
+                                <!-- Jalur Penghubung Algoritma -->
+                                <path d="M 80 150 C 130 60, 170 60, 210 90" stroke="#38BDF8" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+                                <path d="M 80 150 C 130 240, 170 240, 210 210" stroke="#FB923C" stroke-width="3" fill="none"/>
+                                <path d="M 210 90 L 320 150" stroke="#38BDF8" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+                                <path d="M 210 210 L 320 150" stroke="#FB923C" stroke-width="3.5" fill="none"/>
+
+                                <!-- Node Start: Masalah -->
+                                <rect x="30" y="122" width="100" height="56" rx="12" fill="url(#nodeGrad1)" stroke="#BAE0FD" stroke-width="2"/>
+                                <text x="80" y="147" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">PERSOALAN</text>
+                                <text x="80" y="163" fill="#E0EFFE" font-size="9" text-anchor="middle">Input Data</text>
+
+                                <!-- Node Atas: Alternatif A -->
+                                <rect x="160" y="55" width="105" height="54" rx="12" fill="#17336D" stroke="#38BDF8" stroke-width="2"/>
+                                <text x="212" y="79" fill="#38BDF8" font-size="10" font-weight="bold" text-anchor="middle">Alternatif A</text>
+                                <text x="212" y="94" fill="#CBD5E1" font-size="8.5" text-anchor="middle">Cepat / Hemat RAM</text>
+
+                                <!-- Node Bawah: Alternatif B (Optimal) -->
+                                <rect x="160" y="190" width="105" height="54" rx="12" fill="#17336D" stroke="#F97316" stroke-width="2.5"/>
+                                <text x="212" y="214" fill="#FB923C" font-size="10" font-weight="bold" text-anchor="middle">Alternatif B</text>
+                                <text x="212" y="229" fill="#FFFFFF" font-size="8.5" text-anchor="middle">Solusi Optimal ★</text>
+
+                                <!-- Node Akhir: Solusi -->
+                                <circle cx="332" cy="150" r="38" fill="url(#nodeGrad2)" stroke="#FED7AA" stroke-width="2.5"/>
+                                <text x="332" y="147" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">SOLUSI</text>
+                                <text x="332" y="162" fill="#FFF7ED" font-size="9" text-anchor="middle">Efisien</text>
+
+                                <!-- Badge Trade-off -->
+                                <rect x="115" y="136" width="140" height="28" rx="14" fill="#0F224A" stroke="#475569"/>
+                                <text x="185" y="154" fill="#F8FAFC" font-size="9.5" font-weight="bold" text-anchor="middle">⏱️ Waktu vs 💾 Memori</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tujuan Pembelajaran Ringkas -->
+            <div class="mt-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-accent-600">Capaian Pembelajaran</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-900">6 Tujuan Pembelajaran Utama</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500">Dirancang berkesadaran, bermakna, dan menggembirakan</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-skybrand-100 text-skybrand-600 flex items-center justify-center font-display font-extrabold shrink-0">1</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Pengertian & Tujuan</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Memahami makna strategi algoritmik sebagai pola pikir merancang solusi efektif, efisien, dan optimal.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-skybrand-100 text-skybrand-600 flex items-center justify-center font-display font-extrabold shrink-0">2</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Empat Strategi Dasar</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Menguasai prinsip kerja <strong>Greedy, Knapsack, Dynamic Programming, dan Rekursi</strong> beserta contohnya.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-skybrand-100 text-skybrand-600 flex items-center justify-center font-display font-extrabold shrink-0">3</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Analisis Multi-Solusi</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Menganalisis beberapa alternatif solusi dari satu permasalahan yang sama dalam kehidupan maupun komputasi.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 text-accent-600 flex items-center justify-center font-display font-extrabold shrink-0">4</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Kelebihan & Keterbatasan</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Membandingkan keunggulan dan risiko masing-masing strategi saat menghadapi kondisi data berbeda.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 text-accent-600 flex items-center justify-center font-display font-extrabold shrink-0">5</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Trade-off Waktu vs Memori</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Memahami kompromi antara kecepatan waktu eksekusi program dan penggunaan ruang memori (RAM/Call Stack).</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 text-accent-600 flex items-center justify-center font-display font-extrabold shrink-0">6</div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Justifikasi Logis Solusi</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Memberikan alasan ilmiah yang logis dalam memilih strategi algoritmik paling tepat untuk suatu kasus.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             2. MENU PETUNJUK PENGGUNAAN
+        ====================================================================== -->
+        <section id="page-petunjuk" class="page-section hidden animate-page">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="max-w-3xl mb-8">
+                    <span class="px-3 py-1 rounded-full bg-skybrand-100 text-skybrand-600 text-xs font-bold uppercase">Panduan Belajar</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 mt-2">Petunjuk Penggunaan Media Pembelajaran</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">Ikuti alur belajar bertahap di bawah ini agar kamu mendapatkan pemahaman mendalam secara utuh.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-skybrand-50 border border-skybrand-200 flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-navy-900 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-signs-post"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-base">1. Navigasi Antarmenu</h3>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Gunakan bilah navigasi di bagian atas layar (atau ikon menu garis tiga pada ponsel) untuk berpindah antarhalaman: <strong>Beranda, Materi & Simulasi, Perbandingan, Analisis Kasus, Latihan LKPD, Kuis, dan Refleksi</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-skybrand-50 border border-skybrand-200 flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-skybrand-600 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-base">2. Eksplorasi Materi & Simulasi</h3>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Pada menu <strong>Materi & Simulasi</strong>, pilih tab <strong>Materi 1 sampai Materi 5</strong>. Setiap strategi dilengkapi laboratorium interaktif (Kasir Greedy, Ransel Knapsack, Koin DP, Antrean Rekursi, dan Permainan Menara Hanoi).</p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-orange-50 border border-orange-200 flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-accent-500 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-flask"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-base">3. Mengerjakan Analisis & Latihan LKPD</h3>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Uji kemampuan bernalar kritis pada studi kasus <strong>Navigasi Rumah ke Sekolah</strong>, <strong>Paket Kuota Belajar</strong>, dan <strong>Tabungan Uang di Meja</strong>. Klik tombol periksa untuk mendapatkan umpan balik langsung.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-orange-50 border border-orange-200 flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-navy-800 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-navy-900 text-base">4. Kuis Evaluasi, Hasil & Refleksi</h3>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Kerjakan <strong>15 soal kuis</strong> secara berurutan. Setiap jawaban langsung menampilkan status benar/salah serta pembahasan. Di akhir kuis, kamu akan melihat skor (0–100), predikat belajar, dan dapat mengisi <strong>Refleksi Diri</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Progres -->
+                <div class="mt-6 p-4 rounded-2xl bg-navy-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-chart-line text-accent-400 text-2xl"></i>
+                        <p class="text-xs sm:text-sm text-skybrand-100">
+                            <strong>Pelacak Progres Otomatis:</strong> Bilah persentase di pojok kanan atas akan bertambah setiap kali kamu membuka materi, menjalankan simulasi, menyelesaikan latihan, dan menuntaskan kuis!
+                        </p>
+                    </div>
+                    <button onclick="navigateTo('materi')" class="shrink-0 bg-accent-500 hover:bg-accent-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                        Lanjut ke Materi 1 <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             3. MENU MATERI PEMBELAJARAN (MATERI 1 - 5 + SIMULASI INTERAKTIF)
+        ====================================================================== -->
+        <section id="page-materi" class="page-section hidden animate-page">
+            <!-- Sub-Navigasi Tab Materi -->
+            <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm mb-6 flex overflow-x-auto gap-1.5" id="materi-tabs">
+                <button onclick="switchMateri(1)" data-mat="1" class="mat-tab flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center">
+                    1. Pengenalan Dasar
+                </button>
+                <button onclick="switchMateri(2)" data-mat="2" class="mat-tab flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center">
+                    2. Strategi Greedy
+                </button>
+                <button onclick="switchMateri(3)" data-mat="3" class="mat-tab flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center">
+                    3. Persoalan Knapsack
+                </button>
+                <button onclick="switchMateri(4)" data-mat="4" class="mat-tab flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center">
+                    4. Dynamic Programming
+                </button>
+                <button onclick="switchMateri(5)" data-mat="5" class="mat-tab flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-center">
+                    5. Rekursi & Hanoi
+                </button>
+            </div>
+
+            <!-- ==================== MATERI 1: MENGENAL STRATEGI ALGORITMIK DASAR ==================== -->
+            <div id="materi-content-1" class="mat-panel space-y-6 animate-page">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-skybrand-600">Materi 1 dari 5</span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Mengenal Strategi Algoritmik Dasar</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-skybrand-50 text-navy-800 text-xs font-semibold border border-skybrand-200">Konsep Fondasi</span>
+                    </div>
+
+                    <!-- Analogi Resep Masakan -->
+                    <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-gradient-to-r from-skybrand-50 to-white p-5 sm:p-6 rounded-2xl border border-skybrand-200">
+                        <div class="lg:col-span-4 flex justify-center">
+                            <div class="w-36 h-36 rounded-3xl bg-navy-900 text-white flex flex-col items-center justify-center p-4 text-center shadow-lg">
+                                <i class="fa-solid fa-utensils text-4xl text-accent-400 mb-2"></i>
+                                <span class="text-xs font-bold uppercase tracking-wide">Analogi Dapur</span>
+                                <span class="text-[11px] text-skybrand-200">Resep vs Jurus Memasak</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-8 space-y-3">
+                            <h3 class="font-display font-bold text-lg sm:text-xl text-navy-900">Apa Itu Strategi Algoritmik?</h3>
+                            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                Dalam kehidupan sehari-hari maupun pemrograman komputer, satu persoalan sering kali dapat diselesaikan dengan berbagai jalur penyelesaian (<strong>alternatif solusi</strong>). Jika <strong>algoritma</strong> diibaratkan sebagai sebuah <em>"resep masakan"</em>—yaitu urutan langkah logis dan sistematis untuk mencapai tujuan—maka <strong>Strategi Algoritmik</strong> adalah <em>"pola pikir atau jurus utama"</em> yang digunakan untuk merancang resep tersebut agar bekerja secara <strong>efektif, efisien, dan optimal</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 5 Istilah Kunci Interaktif -->
+                    <div class="mt-8">
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-key text-accent-500"></i> 5 Konsep Kunci dalam Strategi Algoritmik
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-skybrand-500 transition">
+                                <div class="w-9 h-9 rounded-lg bg-navy-900 text-white flex items-center justify-center mb-2.5"><i class="fa-solid fa-code-branch"></i></div>
+                                <h4 class="font-bold text-navy-900 text-sm">Alternatif Solusi</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Berbagai cara atau jalur penyelesaian berbeda untuk memecahkan satu persoalan yang sama (misal: beberapa rute jalan dari rumah ke sekolah).</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-skybrand-500 transition">
+                                <div class="w-9 h-9 rounded-lg bg-skybrand-600 text-white flex items-center justify-center mb-2.5"><i class="fa-solid fa-bullseye"></i></div>
+                                <h4 class="font-bold text-navy-900 text-sm">Efektivitas</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tingkat ketepatan solusi dalam menjawab dan menyelesaikan masalah sesuai tujuan yang diharapkan tanpa keliru.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-skybrand-500 transition">
+                                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-2.5"><i class="fa-solid fa-gauge-high"></i></div>
+                                <h4 class="font-bold text-navy-900 text-sm">Efisiensi</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Kemampuan algoritma menghemat penggunaan sumber daya komputasi, terutama <strong>waktu eksekusi</strong> dan <strong>kapasitas memori (RAM)</strong>.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-skybrand-500 transition">
+                                <div class="w-9 h-9 rounded-lg bg-accent-500 text-white flex items-center justify-center mb-2.5"><i class="fa-solid fa-trophy"></i></div>
+                                <h4 class="font-bold text-navy-900 text-sm">Optimalitas</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Pencapaian hasil terbaik dari seluruh kemungkinan yang ada (misalnya biaya termurah, jarak terpendek, atau manfaat tertinggi).</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-skybrand-500 transition">
+                                <div class="w-9 h-9 rounded-lg bg-purple-600 text-white flex items-center justify-center mb-2.5"><i class="fa-solid fa-scale-unbalanced"></i></div>
+                                <h4 class="font-bold text-navy-900 text-sm">Trade-off Komputasi</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Kondisi tarik-menarik (kompromi) antara kecepatan waktu eksekusi program dan besar ruang penyimpanan memori yang dibutuhkan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tujuan & Pentingnya bagi Siswa Kelas XI -->
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-navy-900 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-flag-checkered text-skybrand-600"></i> Tujuan Mempelajari Strategi Algoritmik
+                            </h3>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-skybrand-500 mt-1"></i><span><strong>Menghasilkan Lebih dari Satu Alternatif Solusi:</strong> Melatih berpikir terbuka agar tidak terpaku pada satu cara saja.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-skybrand-500 mt-1"></i><span><strong>Mengukur Efektivitas, Efisiensi, dan Optimalitas:</strong> Memastikan solusi tepat sasaran, hemat sumber daya, dan menghasilkan nilai terbaik.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-skybrand-500 mt-1"></i><span><strong>Memahami Kompromi (Trade-off) Komputasi:</strong> Menyadari tarik-menarik antara kecepatan eksekusi dan kapasitas memori (RAM).</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-skybrand-500 mt-1"></i><span><strong>Bekal Kehidupan & Teknologi Modern:</strong> Memahami cara kerja aplikasi navigasi, rekomendasi belanja daring, dan Kecerdasan Artifisial (AI).</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-2xl border border-orange-200 bg-orange-50/50">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-navy-900 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-accent-500"></i> Mengapa Penting bagi Siswa Kelas XI SMA?
+                            </h3>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star text-accent-500 mt-1"></i><span><strong>Naik Tingkat dari Pengguna ke Perancang Solusi:</strong> Di SMP/Kelas X mempelajari langkah dasar; di Kelas XI ditantang menganalisis dan menjustifikasi kualitas berbagai alternatif solusi.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star text-accent-500 mt-1"></i><span><strong>Fondasi Sebelum Proyek Pemrograman Kelas XII:</strong> Bekal penting sebelum membangun aplikasi kompleks atau modul AI agar program tidak lambat atau kehabisan memori saat mengolah data besar.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star text-accent-500 mt-1"></i><span><strong>Penalaran Kritis Lintas Mata Pelajaran:</strong> Berguna untuk memecahkan soal penalaran Matematika, merancang eksperimen Sains, maupun mengelola sumber daya dalam Ekonomi.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="switchMateri(2)" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            Lanjut ke Materi 2: Strategi Greedy <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MATERI 2: STRATEGI GREEDY ==================== -->
+            <div id="materi-content-2" class="mat-panel hidden space-y-6 animate-page">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-accent-600">Materi 2 dari 5</span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Strategi Greedy (Serakah / Ambil Untung Terdekat)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 text-accent-600 text-xs font-bold">Cepat & Hemat Memori</span>
+                    </div>
+
+                    <!-- Penjelasan Konsep -->
+                    <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 space-y-3 text-sm sm:text-base text-slate-700">
+                            <p>
+                                <strong>Pengertian & Prinsip Kerja:</strong> Strategi <strong>Greedy</strong> mengambil keputusan terbaik yang terlihat paling menguntungkan <em>saat itu juga</em> pada setiap langkahnya, tanpa memikirkan konsekuensi jangka panjang atau memeriksa seluruh kemungkinan lain. Strategi ini mengutamakan kecepatan dalam mengambil keputusan, meskipun hasil akhirnya belum tentu paling optimal secara keseluruhan.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1"><i class="fa-solid fa-plus-circle mr-1"></i> Kelebihan Greedy</h4>
+                                    <p class="text-xs text-emerald-800">Eksekusi sangat cepat, langkah sederhana, dan sangat hemat memori karena tidak menyimpan riwayat percobaan lain.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                                    <h4 class="font-bold text-rose-900 text-xs uppercase mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Keterbatasan Greedy</h4>
+                                    <p class="text-xs text-rose-800">Terjebak pada keuntungan lokal (sesaat) sehingga berisiko menghasilkan solusi kurang optimal (sub-optimal) atau bahkan gagal menemukan solusi pas.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-skybrand-50 p-4 rounded-2xl border border-skybrand-200 text-xs space-y-2">
+                            <h4 class="font-bold text-navy-900 text-sm"><i class="fa-solid fa-list-ol text-skybrand-600 mr-1"></i> 3 Kasus Nyata dalam Bahan Ajar:</h4>
+                            <p class="text-slate-700"><strong>1. Kembalian Rp18.000:</strong> Ambil terbesar: Rp10.000 + Rp5.000 + Rp2.000 + Rp1.000 = <strong>4 lembar/koin</strong> (Optimal).</p>
+                            <p class="text-slate-700"><strong>2. Kembalian Rp6.000 (Rp1.000 habis):</strong> Greedy ambil Rp5.000 → sisa Rp1.000 <strong>gagal pas!</strong> Padahal optimalnya 3 × Rp2.000 = Rp6.000.</p>
+                            <p class="text-slate-700"><strong>3. Takar Air 800 ml (500, 400, 100 ml):</strong> Greedy ambil 500 + 100 + 100 + 100 = <strong>4 kali tuang</strong>. Optimalnya: 400 + 400 = <strong>2 kali tuang</strong>!</p>
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI INTERAKTIF GREEDY -->
+                    <div class="mt-8 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-700 shadow-inner">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-accent-400 tracking-wider"><i class="fa-solid fa-flask mr-1"></i> Laboratorium Interaktif Greedy</span>
+                                <h3 class="font-display font-bold text-lg sm:text-xl">Uji Coba Pemilihan Pecahan Uang & Gelas Takar</h3>
+                            </div>
+                            <!-- Pilihan Skenario -->
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setGreedyScenario('kasir18')" id="btn-greedy-kasir18" class="greedy-scen-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-accent-500 text-white">Kasir Rp18.000</button>
+                                <button onclick="setGreedyScenario('kasir6')" id="btn-greedy-kasir6" class="greedy-scen-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Kasir Rp6.000 (Rp1rb Habis)</button>
+                                <button onclick="setGreedyScenario('air800')" id="btn-greedy-air800" class="greedy-scen-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Takar Air 800 ml</button>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- Kontrol Interaksi Siswa -->
+                            <div class="lg:col-span-6 space-y-4">
+                                <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                                    <p id="greedy-desc" class="text-xs sm:text-sm text-skybrand-200 leading-relaxed"></p>
+                                    <div class="mt-3 flex items-center justify-between text-sm">
+                                        <span>Target: <strong id="greedy-target-label" class="text-white">Rp18.000</strong></span>
+                                        <span>Terkumpul: <strong id="greedy-current-label" class="text-accent-400">Rp0</strong></span>
+                                        <span>Sisa: <strong id="greedy-rem-label" class="text-skybrand-400">Rp18.000</strong></span>
+                                    </div>
+                                    <!-- Progress bar target -->
+                                    <div class="w-full bg-slate-950 h-3 rounded-full mt-2 overflow-hidden">
+                                        <div id="greedy-bar" class="bg-gradient-to-r from-skybrand-500 to-accent-500 h-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-300 mb-2">Klik pecahan/gelas untuk memilih secara manual, atau jalankan otomatis:</p>
+                                    <div id="greedy-options-container" class="flex flex-wrap gap-2.5"></div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <button onclick="runGreedyAutoStep()" class="bg-skybrand-600 hover:bg-skybrand-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-forward-step"></i> Langkah Greedy Otomatis
+                                    </button>
+                                    <button onclick="resetGreedySim()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-rotate-left"></i> Reset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Visualisasi Langkah & Perbandingan Optimal -->
+                            <div class="lg:col-span-6 bg-slate-800/60 p-4 rounded-xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold uppercase text-slate-400">Riwayat Langkah Terpilih</span>
+                                        <span class="text-xs bg-navy-800 px-2.5 py-1 rounded-full text-skybrand-200">Jumlah Langkah: <strong id="greedy-step-count" class="text-white">0</strong></span>
+                                    </div>
+                                    <div id="greedy-steps-list" class="min-h-[84px] max-h-36 overflow-y-auto flex flex-wrap gap-2 p-2.5 bg-slate-950/70 rounded-lg border border-slate-800 text-xs">
+                                        <span class="text-slate-500 italic">Belum ada pilihan diambil...</span>
+                                    </div>
+                                </div>
+
+                                <!-- Kotak Analisis & Perbandingan -->
+                                <div id="greedy-feedback-box" class="mt-4 p-3.5 rounded-xl bg-navy-900/90 border border-skybrand-500/30 text-xs space-y-1.5">
+                                    <p class="font-bold text-skybrand-300"><i class="fa-solid fa-lightbulb text-accent-400 mr-1"></i> Analisis Perbandingan Greedy vs Solusi Optimal:</p>
+                                    <p id="greedy-analysis-text" class="text-slate-200 leading-relaxed">Coba selesaikan target di samping untuk membandingkan hasil keputusan serakah (Greedy) dengan solusi paling optimal!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="switchMateri(1)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Materi 1
+                        </button>
+                        <button onclick="switchMateri(3)" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            Lanjut ke Materi 3: Knapsack <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MATERI 3: PERSOALAN KNAPSACK ==================== -->
+            <div id="materi-content-3" class="mat-panel hidden space-y-6 animate-page">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-skybrand-600">Materi 3 dari 5</span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Persoalan Knapsack (Optimasi Kapasitas Terbatas)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-skybrand-100 text-skybrand-700 text-xs font-bold">Optimasi Kombinasi</span>
+                    </div>
+
+                    <div class="mt-5 space-y-3 text-sm sm:text-base text-slate-700">
+                        <p>
+                            <strong>Pengertian & Prinsip Optimasi:</strong> Persoalan <strong>Knapsack</strong> menggambarkan situasi ketika kita memiliki wadah dengan <strong>kapasitas terbatas</strong> (seperti tas ransel, bagasi kendaraan, atau anggaran belanja) dan sejumlah pilihan barang yang masing-masing memiliki <strong>bobot/biaya</strong> serta <strong>nilai/manfaat</strong>. Tujuannya adalah memilih kombinasi barang agar <strong>total manfaatnya maksimal</strong> tanpa melebihi batas kapasitas wadah.
+                        </p>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+                            <i class="fa-solid fa-star text-accent-500 mr-1.5"></i>
+                            <strong>Inti Pembelajaran:</strong> Pada kasus tertentu, mengorbankan satu barang bernilai tinggi demi menggabungkan dua barang berukuran sedang justru menghasilkan total manfaat yang jauh lebih besar.
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI KNAPSACK INTERAKTIF: RANSEL KEMAH 5 KG -->
+                    <div class="mt-7 bg-gradient-to-br from-navy-950 to-navy-900 text-white rounded-2xl p-5 sm:p-6 border border-navy-700 shadow-lg">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/15 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-accent-400"><i class="fa-solid fa-campground mr-1"></i> Simulasi Ransel Kemah</span>
+                                <h3 class="font-display font-bold text-lg sm:text-xl">Kemas Ransel Maksimal 5 kg untuk Manfaat Tertinggi!</h3>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="showOptimalKnapsack()" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Tampilkan Kombinasi Optimal
+                                </button>
+                                <button onclick="resetKnapsack()" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 Kartu Barang Sesuai Bahan Ajar -->
+                        <p class="text-xs sm:text-sm text-skybrand-200 mt-4 mb-3">Klik kartu barang di bawah ini untuk memasukkan atau mengeluarkannya dari tas ransel:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="knapsack-items-grid">
+                            <!-- Di-render lewat JS -->
+                        </div>
+
+                        <!-- Indikator Kapasitas & Umpan Balik -->
+                        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-navy-950/70 p-4 sm:p-5 rounded-2xl border border-white/10">
+                            <div class="lg:col-span-5 space-y-3">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-300">Total Berat Tas:</span>
+                                    <span id="knapsack-weight-display" class="font-display font-extrabold text-lg text-skybrand-400">0 / 5 kg</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-4 rounded-full overflow-hidden p-0.5">
+                                    <div id="knapsack-weight-bar" class="bg-skybrand-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-sm pt-1">
+                                    <span class="text-slate-300">Total Nilai Manfaat:</span>
+                                    <span id="knapsack-value-display" class="font-display font-extrabold text-xl text-accent-400">0 Poin</span>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-7">
+                                <div id="knapsack-status-box" class="p-4 rounded-xl bg-slate-800/90 border border-slate-600 text-xs sm:text-sm leading-relaxed">
+                                    <strong class="text-skybrand-300 block mb-1">Status Ransel:</strong>
+                                    Ransel masih kosong. Pilih kombinasi barang dengan total berat <strong>maksimal 5 kg</strong> untuk mencapai manfaat tertinggi!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="switchMateri(2)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Materi 2
+                        </button>
+                        <button onclick="switchMateri(4)" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            Lanjut ke Materi 4: Dynamic Programming <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MATERI 4: DYNAMIC PROGRAMMING ==================== -->
+            <div id="materi-content-4" class="mat-panel hidden space-y-6 animate-page">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-accent-600">Materi 4 dari 5</span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Dynamic Programming (Pemrograman Dinamis)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Simpan Hasil (Memo/Tabel)</span>
+                    </div>
+
+                    <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 space-y-3 text-sm sm:text-base text-slate-700">
+                            <p>
+                                <strong>Pengertian & Konsep Utama:</strong> <strong>Dynamic Programming (DP)</strong> memecah masalah besar menjadi sub-masalah kecil yang saling tumpang tindih, menyelesaikan setiap sub-masalah <em>cukup satu kali saja</em>, lalu <strong>mencatat atau menyimpan hasilnya</strong> (di dalam <strong>tabel atau memo</strong>) agar tidak perlu menghitung ulang ketika sub-masalah yang sama muncul kembali.
+                            </p>
+                            <p>
+                                <strong>Contoh Sehari-hari — Rute Kota Berpetak:</strong> Saat mencari waktu tempuh tercepat dari rumah ke sekolah melewati banyak persimpangan, kamu mencatat waktu tercepat menuju tiap persimpangan di kertas. Untuk menghitung waktu ke persimpangan berikutnya, kamu cukup melihat catatan sebelumnya tanpa mengulang perhitungan dari rumah.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-skybrand-50 border border-skybrand-200 text-xs space-y-2">
+                            <h4 class="font-bold text-navy-900 text-sm"><i class="fa-solid fa-memory text-skybrand-600 mr-1"></i> Hukum Trade-off DP:</h4>
+                            <p class="text-slate-700 leading-relaxed">
+                                DP menukar <strong>ruang memori (RAM)</strong> untuk menyimpan tabel catatan demi <strong>menghemat waktu eksekusi</strong> secara drastis karena bebas dari pekerjaan menghitung ulang.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI INTERAKTIF TUMPUKAN KOIN DP -->
+                    <div class="mt-8 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-700">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-700 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-accent-400"><i class="fa-solid fa-coins mr-1"></i> Simulasi Tabel Memoisasi DP</span>
+                                <h3 class="font-display font-bold text-lg sm:text-xl">Menghitung Tumpukan Uang Secara Bertahap</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="stepDP()" id="btn-dp-step" class="bg-skybrand-600 hover:bg-skybrand-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                                    <i class="fa-solid fa-play mr-1"></i> Hitung Tumpukan Berikutnya
+                                </button>
+                                <button onclick="addSixthCoinDP()" id="btn-dp-add6" class="hidden bg-accent-500 hover:bg-accent-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                                    <i class="fa-solid fa-plus-circle mr-1"></i> Tambah Tumpukan ke-6 (Rp5.000)
+                                </button>
+                                <button onclick="resetDP()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual Tumpukan Koin -->
+                        <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="dp-stacks-visual">
+                            <!-- Di-render lewat JS -->
+                        </div>
+
+                        <!-- Tabel Akumulasi DP & Perbandingan -->
+                        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                            <div class="lg:col-span-7 overflow-x-auto bg-slate-950 rounded-xl border border-slate-800 p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-bold uppercase text-skybrand-300">Tabel Catatan (Memo DP)</span>
+                                    <span class="text-xs text-slate-300">Total Otomatis: <strong id="dp-total-auto" class="text-accent-400 text-sm">Rp0</strong></span>
+                                </div>
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-700 text-slate-400">
+                                            <th class="py-2 px-2">Tumpukan</th>
+                                            <th class="py-2 px-2">Nilai Baru</th>
+                                            <th class="py-2 px-2">Rumus Catatan DP</th>
+                                            <th class="py-2 px-2">Total Tersimpan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dp-memo-tbody" class="divide-y divide-slate-800">
+                                        <tr><td colspan="4" class="py-4 text-center text-slate-500 italic">Tekan tombol "Hitung Tumpukan Berikutnya" untuk mulai mencatat...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="lg:col-span-5 bg-navy-900/90 p-4 rounded-xl border border-skybrand-500/30 text-xs space-y-2.5 flex flex-col justify-center">
+                                <h4 class="font-bold text-sm text-white"><i class="fa-solid fa-stopwatch text-accent-400 mr-1"></i> Efisiensi Waktu vs Hitung Ulang:</h4>
+                                <div id="dp-comparison-info" class="text-slate-200 space-y-2 leading-relaxed">
+                                    <p>Selesaikan perhitungan 5 tumpukan pertama (Rp1.000, Rp2.000, Rp1.000, Rp5.000, Rp2.000), lalu tambahkan tumpukan ke-6 sebesar Rp5.000 untuk melihat bagaimana DP menghemat langkah!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="switchMateri(3)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Materi 3
+                        </button>
+                        <button onclick="switchMateri(5)" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            Lanjut ke Materi 5: Rekursi <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MATERI 5: REKURSI (RECURSION) ==================== -->
+            <div id="materi-content-5" class="mat-panel hidden space-y-6 animate-page">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-skybrand-600">Materi 5 dari 5</span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Rekursi (Recursion)</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">Pemanggilan Diri Sendiri</span>
+                    </div>
+
+                    <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-skybrand-50 border border-skybrand-200">
+                            <h4 class="font-bold text-navy-900 mb-1"><i class="fa-solid fa-arrows-spin text-skybrand-600 mr-1"></i> Fungsi Memanggil Dirinya</h4>
+                            <p class="text-slate-700 leading-relaxed">Teknik penyelesaian masalah di mana sebuah instruksi atau fungsi memanggil dirinya sendiri untuk menyelesaikan versi yang lebih kecil dari masalah yang sama.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+                            <h4 class="font-bold text-navy-900 mb-1"><i class="fa-solid fa-hand text-accent-600 mr-1"></i> Base Case (Kondisi Berhenti)</h4>
+                            <p class="text-slate-700 leading-relaxed">Titik berhenti paling sederhana yang jawabannya langsung diketahui. Tanpa <em>base case</em>, rekursi akan berulang tanpa henti (<em>infinite recursion</em>) hingga memori penuh.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+                            <h4 class="font-bold text-navy-900 mb-1"><i class="fa-solid fa-layer-group text-navy-800 mr-1"></i> Pemanggilan & Pengembalian</h4>
+                            <p class="text-slate-700 leading-relaxed">Setiap pemanggilan disimpan di tumpukan memori (<em>call stack</em>) hingga mencapai <em>base case</em>, lalu jawaban dikembalikan secara berantai dari depan ke belakang.</p>
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI 5A: ANIMASI ANTREAN KANTIN -->
+                    <div class="mt-7 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-700">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-accent-400"><i class="fa-solid fa-people-line mr-1"></i> Simulasi 1: Antrean Kantin Sekolah</span>
+                                <h3 class="font-display font-bold text-lg">Proses Pemanggilan Maju & Pengembalian Jawaban Mundur</h3>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="startQueueRecursion()" id="btn-queue-start" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                                    <i class="fa-solid fa-play mr-1"></i> Jalankan Animasi Rekursi
+                                </button>
+                                <button onclick="resetQueueRecursion()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-skybrand-200 mt-3">Kamu berdiri di posisi paling belakang (Siswa #5) dan pandangan ke depan terhalang. Kamu bertanya kepada orang di depanmu secara berantai sampai menemukan orang pertama (<em>Base Case</em>)!</p>
+
+                        <!-- Visualisasi 5 Siswa dalam Antrean -->
+                        <div class="mt-5 grid grid-cols-5 gap-2 sm:gap-4 items-end pt-4" id="queue-visual-container">
+                            <!-- Di-render lewat JS -->
+                        </div>
+
+                        <div id="queue-log-box" class="mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 font-mono">
+                            Status: Siap memulai pemanggilan fungsi <code>hitungUrutan(Siswa_5)</code>...
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI 5B: PERMAINAN MENARA HANOI (3 CAKRAM) -->
+                    <div class="mt-7 bg-skybrand-50 rounded-2xl p-5 sm:p-6 border border-skybrand-200">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-skybrand-200 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-skybrand-700"><i class="fa-solid fa-tower-observation mr-1"></i> Simulasi 2: Permainan Menara Hanoi (3 Cakram)</span>
+                                <h3 class="font-display font-bold text-lg sm:text-xl text-navy-900">Pindahkan Seluruh Cakram dari Tiang A ke Tiang C</h3>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="bg-navy-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Langkah: <span id="hanoi-moves" class="text-accent-400">0</span> (Optimal: 7)</span>
+                                <button onclick="autoSolveHanoi()" id="btn-hanoi-auto" class="bg-skybrand-600 hover:bg-skybrand-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs transition">
+                                    <i class="fa-solid fa-robot mr-1"></i> Demo Solusi Rekursif
+                                </button>
+                                <button onclick="resetHanoi()" class="bg-white hover:bg-slate-100 text-navy-900 border border-slate-300 font-bold px-3.5 py-1.5 rounded-xl text-xs transition">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Aturan Permainan -->
+                        <div class="mt-3 p-3 rounded-xl bg-white border border-skybrand-200 text-xs text-slate-700 flex flex-wrap gap-x-6 gap-y-1">
+                            <span><strong>Aturan 1:</strong> Hanya boleh memindahkan 1 cakram teratas dalam satu waktu.</span>
+                            <span><strong>Aturan 2:</strong> Cakram yang lebih besar <strong>tidak boleh</strong> diletakkan di atas cakram yang lebih kecil.</span>
+                            <span><strong>Cara Main:</strong> Klik tiang asal untuk mengangkat cakram, lalu klik tiang tujuan (atau gunakan tombol kontrol di bawah).</span>
+                        </div>
+
+                        <!-- Arena 3 Tiang Hanoi -->
+                        <div class="mt-5 grid grid-cols-3 gap-3 sm:gap-6 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-inner">
+                            <div class="flex flex-col items-center">
+                                <div id="peg-0" onclick="clickHanoiPeg(0)" class="hanoi-peg w-full"></div>
+                                <span class="mt-2 font-display font-bold text-xs sm:text-sm text-navy-900">Tiang A (Asal)</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div id="peg-1" onclick="clickHanoiPeg(1)" class="hanoi-peg w-full"></div>
+                                <span class="mt-2 font-display font-bold text-xs sm:text-sm text-navy-900">Tiang B (Bantu)</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div id="peg-2" onclick="clickHanoiPeg(2)" class="hanoi-peg w-full"></div>
+                                <span class="mt-2 font-display font-bold text-xs sm:text-sm text-navy-900">Tiang C (Tujuan)</span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Pemindah Cepat Alternatif Mouse/Sentuh -->
+                        <div class="mt-4 flex flex-wrap justify-center gap-2">
+                            <button onclick="moveHanoiDirect(0, 1)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">A → B</button>
+                            <button onclick="moveHanoiDirect(0, 2)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">A → C</button>
+                            <button onclick="moveHanoiDirect(1, 0)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">B → A</button>
+                            <button onclick="moveHanoiDirect(1, 2)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">B → C</button>
+                            <button onclick="moveHanoiDirect(2, 0)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">C → A</button>
+                            <button onclick="moveHanoiDirect(2, 1)" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800">C → B</button>
+                        </div>
+                        <p id="hanoi-message" class="mt-3 text-center text-xs sm:text-sm font-semibold text-navy-900"></p>
+                    </div>
+
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="switchMateri(4)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Materi 4
+                        </button>
+                        <button onclick="navigateTo('perbandingan')" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            Lanjut ke Perbandingan Strategi <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             4. MENU PERBANDINGAN STRATEGI
+        ====================================================================== -->
+        <section id="page-perbandingan" class="page-section hidden animate-page space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-accent-600">Analisis & Justifikasi Efisiensi</span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">Perbandingan Performa Keempat Strategi</h2>
+                    </div>
+                    <!-- Filter Interaktif Tabel -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="filterComparison('all')" class="comp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white">Semua</button>
+                        <button onclick="filterComparison('greedy')" class="comp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Greedy</button>
+                        <button onclick="filterComparison('dp')" class="comp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">DP</button>
+                        <button onclick="filterComparison('rekursi')" class="comp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Rekursi</button>
+                        <button onclick="filterComparison('knapsack')" class="comp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Knapsack</button>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mt-4">
+                    Dalam merancang algoritma, keberhasilan solusi diukur melalui dua parameter utama yang sering kali saling berlawanan (<strong>trade-off</strong>): <strong>kecepatan waktu eksekusi</strong> dan <strong>penggunaan ruang memori</strong>.
+                </p>
+
+                <!-- Tabel Perbandingan Sesuai Bahan Ajar -->
+                <div class="mt-5 overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-navy-900 text-white">
+                                <th class="py-3.5 px-4 font-display">Strategi</th>
+                                <th class="py-3.5 px-4 font-display">Waktu Eksekusi</th>
+                                <th class="py-3.5 px-4 font-display">Penggunaan Memori</th>
+                                <th class="py-3.5 px-4 font-display">Kelebihan dan Keterbatasan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body" class="divide-y divide-slate-200 bg-white">
+                            <tr data-row="greedy" class="hover:bg-skybrand-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-navy-900">Greedy</td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs">Sangat cepat</span></td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs">Sangat hemat (Minimal)</span></td>
+                                <td class="py-4 px-4 text-slate-700">Cepat karena langsung memutuskan tanpa menyimpan riwayat langkah, tetapi berisiko menghasilkan solusi kurang optimal (sub-optimal).</td>
+                            </tr>
+                            <tr data-row="dp" class="hover:bg-skybrand-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-navy-900">Dynamic Programming</td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-skybrand-100 text-skybrand-800 font-semibold text-xs">Cepat karena menghindari hitung ulang</span></td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold text-xs">Cukup besar / boros</span></td>
+                                <td class="py-4 px-4 text-slate-700">Mempercepat proses dengan menyimpan hasil (tabel catatan/memo) dan dapat menghasilkan solusi paling optimal pada masalah yang sesuai.</td>
+                            </tr>
+                            <tr data-row="rekursi" class="hover:bg-skybrand-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-navy-900">Rekursi murni</td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold text-xs">Cenderung lambat jika perhitungan berulang</span></td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold text-xs">Besar (tumpukan pemanggilan)</span></td>
+                                <td class="py-4 px-4 text-slate-700">Penulisan logika ringkas dan alami untuk masalah berpola pohon/fraktal, tetapi membutuhkan memori <em>call stack</em> jika terlalu dalam.</td>
+                            </tr>
+                            <tr data-row="knapsack" class="hover:bg-skybrand-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-navy-900">Knapsack (Brute Force vs DP)</td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-semibold text-xs">Brute Force lambat jika coba semua; DP lebih cepat</span></td>
+                                <td class="py-4 px-4"><span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-semibold text-xs">Hemat tanpa tabel, besar dengan tabel DP</span></td>
+                                <td class="py-4 px-4 text-slate-700">Akurat untuk optimasi batas kapasitas, tetapi jumlah kombinasi meningkat tajam saat jumlah barang bertambah.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Visualisasi Grafik Trade-off Waktu Eksekusi vs Penggunaan Memori -->
+                <div class="mt-8 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-700">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-accent-400">Infografis Komparatif</span>
+                            <h3 class="font-display font-bold text-lg sm:text-xl">Visualisasi Trade-Off: Kecepatan Waktu Eksekusi vs Penggunaan Memori</h3>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-skybrand-500 inline-block"></span> Kecepatan Eksekusi</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-accent-500 inline-block"></span> Kebutuhan Memori</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Bar 1: Greedy -->
+                        <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span>1. Strategi Greedy</span>
+                                <span class="text-emerald-400">Sangat Cepat • Sangat Hemat Memori</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Kecepatan:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-skybrand-500 h-full rounded-full" style="width: 95%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-skybrand-300">95%</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Memori Dipakai:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-accent-500 h-full rounded-full" style="width: 15%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-accent-300">15% (Hemat)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 2: Dynamic Programming -->
+                        <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span>2. Dynamic Programming (DP)</span>
+                                <span class="text-skybrand-300">Cepat (Tanpa Hitung Ulang) • Memori Cukup Besar</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Kecepatan:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-skybrand-500 h-full rounded-full" style="width: 85%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-skybrand-300">85%</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Memori Dipakai:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-accent-500 h-full rounded-full" style="width: 75%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-accent-300">75% (Tabel)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 3: Rekursi Murni -->
+                        <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span>3. Rekursi Murni</span>
+                                <span class="text-rose-400">Lambat jika Berulang • Memori Call Stack Besar</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Kecepatan:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-skybrand-500 h-full rounded-full" style="width: 40%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-skybrand-300">40%</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Memori Dipakai:</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-accent-500 h-full rounded-full" style="width: 85%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-accent-300">85% (Stack)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 4: Knapsack (Brute Force vs DP) -->
+                        <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700">
+                            <div class="flex justify-between text-xs sm:text-sm font-bold mb-2">
+                                <span>4. Knapsack (Pendekatan DP vs Brute Force)</span>
+                                <span class="text-purple-300">Akurat & Optimal • Tergantung Pendekatan</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Kecepatan (DP):</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-skybrand-500 h-full rounded-full" style="width: 80%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-skybrand-300">80% (BF: 30%)</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="w-28 text-slate-400">Memori (DP):</span>
+                                    <div class="flex-1 bg-slate-950 h-3 rounded-full overflow-hidden"><div class="bg-accent-500 h-full rounded-full" style="width: 78%"></div></div>
+                                    <span class="w-16 text-right font-semibold text-accent-300">78% (BF: 20%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             5. MENU ANALISIS DAN JUSTIFIKASI (NAVIGASI RUMAH KE SEKOLAH)
+        ====================================================================== -->
+        <section id="page-analisis" class="page-section hidden animate-page">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-accent-600 text-xs font-bold uppercase">Studi Kasus Justifikasi Solusi</span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 mt-2">Aplikasi Navigasi: Rute Tercepat dari Rumah ke Sekolah</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+                    Sebuah tim pengembang membuat aplikasi navigasi untuk mencari rute tercepat dari rumah siswa ke sekolah melewati banyak persimpangan kota. Bandingkan dua alternatif strategi di bawah ini, lalu berikan keputusan serta justifikasimu!
+                </p>
+
+                <!-- Diagram Perbandingan Visual Rute -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Alternatif 1: Greedy -->
+                    <div id="card-nav-greedy" onclick="selectNavStrategy('greedy')" class="cursor-pointer rounded-2xl p-5 border-2 border-slate-200 hover:border-skybrand-500 bg-slate-50 transition relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-bold">Alternatif 1: Strategi Greedy</span>
+                            <i class="fa-regular fa-circle text-xl text-slate-400" id="icon-nav-greedy"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-base">Memilih Belokan Terpendek di Setiap Persimpangan</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Aplikasi selalu memilih belokan dengan jarak terpendek atau jalan yang terlihat paling lengang di setiap persimpangan saat itu juga.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-emerald-100/80 text-emerald-900 p-2 rounded-lg">
+                                <strong>Kelebihan:</strong> Waktu proses sangat cepat & memori sangat hemat (ringan di HP spek rendah).
+                            </div>
+                            <div class="bg-rose-100/80 text-rose-900 p-2 rounded-lg">
+                                <strong>Keterbatasan:</strong> Berisiko terjebak jalan buntu atau memutar jauh di ujung perjalanan.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alternatif 2: Dynamic Programming -->
+                    <div id="card-nav-dp" onclick="selectNavStrategy('dp')" class="cursor-pointer rounded-2xl p-5 border-2 border-slate-200 hover:border-accent-500 bg-slate-50 transition relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-accent-500 text-white text-xs font-bold">Alternatif 2: Dynamic Programming</span>
+                            <i class="fa-regular fa-circle text-xl text-slate-400" id="icon-nav-dp"></i>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-base">Menyimpan Jarak Terpendek di Setiap Persimpangan</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Aplikasi menghitung dan mencatat jarak/waktu tercepat menuju setiap titik persimpangan kota ke dalam tabel memori sebelum menentukan jalur akhir.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-emerald-100/80 text-emerald-900 p-2 rounded-lg">
+                                <strong>Kelebihan:</strong> Dijamin menemukan rute tercepat dan paling optimal secara keseluruhan.
+                            </div>
+                            <div class="bg-amber-100/80 text-amber-900 p-2 rounded-lg">
+                                <strong>Keterbatasan:</strong> Membutuhkan kapasitas memori (RAM) lebih besar untuk menyimpan tabel persimpangan.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulir Interaktif Analisis & Justifikasi Siswa -->
+                <div class="mt-6 bg-skybrand-50 p-5 sm:p-6 rounded-2xl border border-skybrand-200 space-y-4">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-navy-900">
+                        <i class="fa-solid fa-pen-to-square text-skybrand-600 mr-1.5"></i> Lembar Analisis & Justifikasi Siswa
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">1. Apa perbandingan utama kedua alternatif di atas?</label>
+                            <textarea id="nav-ans-compare" rows="3" placeholder="Tuliskan perbandingan kecepatan, memori, dan jaminan rutenya..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-navy-900 mb-1">2. Justifikasi pilihanmu berdasarkan waktu eksekusi & memori:</label>
+                            <textarea id="nav-ans-justify" rows="3" placeholder="Jelaskan alasan memilih Greedy atau Dynamic Programming sesuai kebutuhan perangkat dan ketepatan rute..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs text-slate-600">Pilih salah satu kartu strategi di atas dan isi alasanmu, lalu klik tombol di samping.</span>
+                        <button onclick="submitNavJustification()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> Periksa Analisis & Lihat Pembahasan
+                        </button>
+                    </div>
+
+                    <!-- Umpan Balik Otomatis -->
+                    <div id="nav-feedback" class="hidden p-4 rounded-xl bg-white border-l-4 border-accent-500 shadow-sm text-xs sm:text-sm space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             6. MENU LATIHAN INTERAKTIF (LKPD: 2 STUDI KASUS BAHAN AJAR)
+        ====================================================================== -->
+        <section id="page-latihan" class="page-section hidden animate-page space-y-8">
+            <!-- STUDI KASUS 1: PAKET KUOTA BELAJAR & HIBURAN -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-skybrand-100 text-skybrand-700 text-xs font-bold">LKPD Studi Kasus 1</span>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-navy-900 mt-1">Mengatur Paket Kuota Belajar & Hiburan</h2>
+                    </div>
+                    <span class="bg-navy-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">Anggaran Maksimal: Rp50.000</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 mt-3">
+                    Kamu memiliki anggaran maksimal <strong>Rp50.000</strong> untuk membeli paket data selama sebulan. Tersedia empat pilihan paket tambahan berikut:
+                </p>
+
+                <!-- 4 Pilihan Paket Kuota -->
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="lkpd1-packages-list">
+                    <!-- Render via JS -->
+                </div>
+
+                <!-- Aktivitas Eksperimen Dua Mode: Greedy vs Knapsack -->
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Kolom 1: Uji Coba Greedy -->
+                    <div class="p-5 rounded-2xl bg-orange-50/70 border border-orange-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Tugas 1: Pilih dengan Strategi Greedy</h3>
+                            <span class="text-xs font-bold text-accent-600">Kuota Terbesar Dulu</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Klik paket sesuai urutan Greedy (ambil kuota GB terbesar yang muat anggaran Rp50.000):</p>
+                        <div class="flex flex-wrap gap-2" id="lkpd1-greedy-btns"></div>
+                        <div class="p-3 rounded-xl bg-white border border-orange-200 text-xs flex justify-between items-center">
+                            <span>Biaya Greedy: <strong id="lkpd1-greedy-cost">Rp0</strong> / Rp50.000</span>
+                            <span>Total Kuota: <strong id="lkpd1-greedy-gb" class="text-accent-600 text-sm">0 GB</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom 2: Uji Coba Knapsack Optimal -->
+                    <div class="p-5 rounded-2xl bg-skybrand-50/70 border border-skybrand-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">Tugas 2: Pilih dengan Optimasi Knapsack</h3>
+                            <span class="text-xs font-bold text-skybrand-600">Total Kuota Maksimal</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Cari kombinasi paket dalam batas Rp50.000 yang menghasilkan total kuota GB paling besar:</p>
+                        <div class="flex flex-wrap gap-2" id="lkpd1-knapsack-btns"></div>
+                        <div class="p-3 rounded-xl bg-white border border-skybrand-200 text-xs flex justify-between items-center">
+                            <span>Biaya Knapsack: <strong id="lkpd1-knapsack-cost">Rp0</strong> / Rp50.000</span>
+                            <span>Total Kuota: <strong id="lkpd1-knapsack-gb" class="text-skybrand-600 text-sm">0 GB</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tugas 3 & 4: Perbandingan & Alasan -->
+                <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <label class="block text-xs sm:text-sm font-bold text-navy-900">
+                        Tugas 3 & 4: Bandingkan kedua hasil tersebut dan jelaskan alasan mengapa kombinasi Knapsack lebih optimal daripada Greedy!
+                    </label>
+                    <textarea id="lkpd1-reason" rows="2" placeholder="Tuliskan perbandingan hasil Greedy vs Knapsack dan alasan optimalitasnya..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <button onclick="resetLKPD1()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Reset Pilihan Paket</button>
+                        <button onclick="checkLKPD1()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm transition">
+                            Periksa Jawaban Studi Kasus 1
+                        </button>
+                    </div>
+                    <div id="lkpd1-feedback" class="hidden p-4 rounded-xl bg-white border-l-4 border-emerald-500 text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- STUDI KASUS 2: MENGHITUNG TABUNGAN UANG DI MEJA -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 text-accent-600 text-xs font-bold">LKPD Studi Kasus 2</span>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-navy-900 mt-1">Menghitung Tabungan Uang di Meja (Rekursi vs. DP)</h2>
+                    </div>
+                    <span class="bg-skybrand-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">Tabel Akumulasi DP</span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 mt-3">
+                    Di atas meja belajarmu terdapat 5 tumpukan uang koin dari kiri ke kanan: <strong>Tumpukan 1 (Rp1.000), Tumpukan 2 (Rp2.000), Tumpukan 3 (Rp1.000), Tumpukan 4 (Rp5.000), dan Tumpukan 5 (Rp2.000)</strong>. Isilah tabel catatan Dynamic Programming di bawah ini!
+                </p>
+
+                <!-- Tabel Isian Siswa -->
+                <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-navy-900 text-white">
+                                <th class="py-3 px-4">Tumpukan Ke-</th>
+                                <th class="py-3 px-4">Nominal Tumpukan</th>
+                                <th class="py-3 px-4">Total Akumulasi (Isi Angka Rupiah, contoh: 1000)</th>
+                                <th class="py-3 px-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="py-2.5 px-4 font-bold">Tumpukan 1</td>
+                                <td class="py-2.5 px-4">Rp1.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t1" placeholder="1000" class="border border-slate-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s1">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-bold">Tumpukan 2</td>
+                                <td class="py-2.5 px-4">Rp2.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t2" placeholder="?" class="border border-slate-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s2">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-bold">Tumpukan 3</td>
+                                <td class="py-2.5 px-4">Rp1.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t3" placeholder="?" class="border border-slate-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s3">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-bold">Tumpukan 4</td>
+                                <td class="py-2.5 px-4">Rp5.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t4" placeholder="?" class="border border-slate-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s4">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-4 font-bold">Tumpukan 5</td>
+                                <td class="py-2.5 px-4">Rp2.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t5" placeholder="?" class="border border-slate-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s5">-</td>
+                            </tr>
+                            <tr class="bg-orange-50/70">
+                                <td class="py-2.5 px-4 font-bold text-accent-700">Tumpukan 6 (Baru!)</td>
+                                <td class="py-2.5 px-4 font-semibold text-accent-700">Rp5.000</td>
+                                <td class="py-2.5 px-4"><input type="number" id="lkpd2-t6" placeholder="?" class="border border-orange-300 rounded-lg px-3 py-1.5 w-36 text-xs sm:text-sm"></td>
+                                <td class="py-2.5 px-4" id="lkpd2-s6">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tugas Justifikasi Waktu & Memori -->
+                <div class="mt-5 p-4 rounded-2xl bg-skybrand-50 border border-skybrand-200 space-y-3">
+                    <label class="block text-xs sm:text-sm font-bold text-navy-900">
+                        Bandingkan cara menghitung total baru saat Tumpukan ke-6 (Rp5.000) diletakkan antara menghitung ulang dari Tumpukan ke-1 dengan melihat catatan akhir Tumpukan ke-5, lalu jelaskan justifikasi efisiensi waktu dan memorinya!
+                    </label>
+                    <textarea id="lkpd2-justify" rows="2" placeholder="Tuliskan analisis efisiensi waktu dan memori antara DP dan hitung ulang..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="checkLKPD2()" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm transition">
+                            Periksa Tabel & Justifikasi Studi Kasus 2
+                        </button>
+                    </div>
+                    <div id="lkpd2-feedback" class="hidden p-4 rounded-xl bg-white border-l-4 border-skybrand-600 text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             7. MENU KUIS / EVALUASI (15 SOAL OTOMATIS)
+        ====================================================================== -->
+        <section id="page-kuis" class="page-section hidden animate-page">
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <!-- Header Kuis -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-bold">Evaluasi Pembelajaran</span>
+                        <h2 class="font-display font-extrabold text-2xl text-navy-900 mt-1">Kuis Strategi Algoritmik Dasar</h2>
+                    </div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600">
+                        15 Soal • Pemahaman, Penerapan & Studi Kasus
+                    </div>
+                </div>
+
+                <!-- Area Pengerjaan Soal -->
+                <div id="quiz-active-container" class="mt-6">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                        <span id="quiz-category-badge" class="text-skybrand-600 uppercase">Bagian 1: Pemahaman Konsep</span>
+                        <span>Soal <span id="quiz-current-num" class="text-navy-900">1</span> dari 15</span>
+                    </div>
+                    <!-- Progress bar soal -->
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-6">
+                        <div id="quiz-progress-bar" class="bg-accent-500 h-full transition-all duration-300" style="width: 6.6%"></div>
+                    </div>
+
+                    <!-- Teks Pertanyaan -->
+                    <div class="p-5 rounded-2xl bg-skybrand-50/70 border border-skybrand-200">
+                        <p id="quiz-question-text" class="font-display font-bold text-base sm:text-lg text-navy-900 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 4 Pilihan Jawaban -->
+                    <div id="quiz-options-list" class="mt-4 space-y-2.5"></div>
+
+                    <!-- Kotak Umpan Balik Benar/Salah & Pembahasan -->
+                    <div id="quiz-explanation-box" class="hidden mt-5 p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed"></div>
+
+                    <!-- Tombol Lanjut -->
+                    <div class="mt-6 flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" disabled class="bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl text-sm transition flex items-center gap-2">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Hasil Akhir Kuis -->
+                <div id="quiz-result-container" class="hidden mt-6 text-center space-y-6 animate-page">
+                    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white">
+                        <span class="text-xs font-bold uppercase tracking-widest text-accent-400">Hasil Evaluasi Belajar</span>
+                        <div class="my-4">
+                            <span id="quiz-final-score" class="font-display font-extrabold text-5xl sm:text-6xl text-white">0</span>
+                            <span class="text-lg text-skybrand-200">/ 100</span>
+                        </div>
+                        <div id="quiz-predicate-badge" class="inline-block px-4 py-1.5 rounded-full bg-accent-500 text-white font-bold text-sm">
+                            Predikat: -
+                        </div>
+                        <p id="quiz-summary-text" class="mt-3 text-xs sm:text-sm text-skybrand-100 max-w-lg mx-auto"></p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-6 py-3 rounded-xl text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> Ulangi Kuis
+                        </button>
+                        <button onclick="navigateTo('refleksi')" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition flex items-center gap-2">
+                            Lanjut ke Refleksi Diri <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             8. MENU REFLEKSI PEMBELAJARAN
+        ====================================================================== -->
+        <section id="page-refleksi" class="page-section hidden animate-page">
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <span class="px-3 py-1 rounded-full bg-skybrand-100 text-skybrand-700 text-xs font-bold uppercase">Pembelajaran Mendalam • Berkesadaran</span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 mt-2">Refleksi Diri Siswa</h2>
+                <p class="text-sm text-slate-600 mt-1">Tuliskan pemahaman dan pengalaman belajarmu setelah mengeksplorasi seluruh materi dan simulasi Strategi Algoritmik Dasar.</p>
+
+                <form onsubmit="saveReflection(event)" class="mt-6 space-y-5">
+                    <div>
+                        <label class="block text-sm font-bold text-navy-900 mb-1.5">1. Apa hal baru yang kamu pelajari tentang strategi algoritmik?</label>
+                        <textarea id="ref-q1" rows="2" required placeholder="Tuliskan jawabanmu di sini..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-navy-900 mb-1.5">2. Strategi apa yang paling mudah kamu pahami? Mengapa?</label>
+                        <textarea id="ref-q2" rows="2" required placeholder="Tuliskan jawabanmu di sini..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-navy-900 mb-1.5">3. Mengapa solusi yang cepat belum tentu menghasilkan hasil paling optimal?</label>
+                        <textarea id="ref-q3" rows="2" required placeholder="Tuliskan jawabanmu di sini..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-navy-900 mb-1.5">4. Mengapa penggunaan memori perlu dipertimbangkan dalam merancang algoritma?</label>
+                        <textarea id="ref-q4" rows="2" required placeholder="Tuliskan jawabanmu di sini..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-navy-900 mb-1.5">5. Bagaimana strategi algoritmik dapat diterapkan dalam kehidupan sehari-hari?</label>
+                        <textarea id="ref-q5" rows="2" required placeholder="Tuliskan jawabanmu di sini..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-skybrand-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="copyReflectionText()" class="bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+                            <i class="fa-solid fa-copy mr-1"></i> Salin Hasil Refleksi
+                        </button>
+                        <button type="submit" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-md">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Refleksi Pembelajaran
+                        </button>
+                    </div>
+                </form>
+
+                <div id="reflection-saved-banner" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>
+                    <div>
+                        <strong>Refleksi Berhasil Disimpan!</strong> Terima kasih telah merefleksikan proses belajarmu hari ini. Kamu dapat menyalinnya untuk dikumpulkan kepada guru.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-navy-950 text-slate-400 border-t border-navy-800 py-5 px-4 text-center text-xs">
+        <p class="text-slate-300 font-semibold">Media Pembelajaran Interaktif Informatika Kelas XI SMA — Strategi Algoritmik Dasar</p>
+        <p class="mt-1">Kurikulum Merdeka • Pembelajaran Mendalam (Greedy, Knapsack, Dynamic Programming, dan Rekursi)</p>
+    </footer>
+
+    <!-- =========================================================================
+         LOGIKA JAVASCRIPT INTERAKTIF LENGKAP
+    ========================================================================== -->
+    <script>
+        /* -------------------------------------------------------------------------
+           1. MANAJEMEN PROGRES BELAJAR & NAVIGASI HALAMAN
+        ------------------------------------------------------------------------- */
+        const progressMilestones = new Set(['beranda']);
+        const totalMilestonesCount = 12; // Total aktivitas utama untuk mencapai 100%
+
+        function markMilestone(key) {
+            if (!progressMilestones.has(key)) {
+                progressMilestones.add(key);
+                const pct = Math.min(100, Math.round((progressMilestones.size / totalMilestonesCount) * 100));
+                document.getElementById('global-progress-bar').style.width = pct + '%';
+                document.getElementById('global-progress-text').textContent = pct + '%';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-navy-900 border-skybrand-500 text-white',
+                success: 'bg-emerald-900 border-emerald-400 text-white',
+                warning: 'bg-amber-900 border-accent-400 text-white'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-bell text-accent-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('animate-page');
+                void target.offsetWidth; // trigger reflow untuk animasi
+                target.classList.add('animate-page');
+            }
+
+            // Update tombol navigasi aktif
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === pageId) {
+                    btn.classList.add('bg-accent-500', 'text-white');
+                    btn.classList.remove('text-skybrand-100', 'hover:bg-navy-800');
+                } else {
+                    btn.classList.remove('bg-accent-500', 'text-white');
+                    btn.classList.add('text-skybrand-100', 'hover:bg-navy-800');
+                }
+            });
+
+            markMilestone('page_' + pageId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-nav').classList.toggle('hidden');
+        }
+
+        /* -------------------------------------------------------------------------
+           2. SUB-NAVIGASI MATERI (1 - 5)
+        ------------------------------------------------------------------------- */
+        function switchMateri(num) {
+            document.querySelectorAll('.mat-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById('materi-content-' + num);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+                activePanel.classList.remove('animate-page');
+                void activePanel.offsetWidth;
+                activePanel.classList.add('animate-page');
+            }
+
+            document.querySelectorAll('.mat-tab').forEach(tab => {
+                if (parseInt(tab.dataset.mat) === num) {
+                    tab.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+                    tab.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    tab.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
+                    tab.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            markMilestone('materi_' + num);
+        }
+
+        /* -------------------------------------------------------------------------
+           3. SIMULASI INTERAKTIF MATERI 2: STRATEGI GREEDY
+        ------------------------------------------------------------------------- */
+        const greedyScenarios = {
+            kasir18: {
+                target: 18000,
+                unit: 'Rp',
+                suffix: '',
+                options: [10000, 5000, 2000, 1000],
+                desc: 'Kasir harus memberi kembalian Rp18.000 dengan pecahan tersedia: Rp10.000, Rp5.000, Rp2.000, dan Rp1.000.',
+                optimalInfo: 'Pada kasus ini, Greedy mengambil 1×Rp10.000 + 1×Rp5.000 + 1×Rp2.000 + 1×Rp1.000 = <strong>4 lembar/koin</strong>. Hasil Greedy kebetulan sama dengan solusi paling optimal!'
+            },
+            kasir6: {
+                target: 6000,
+                unit: 'Rp',
+                suffix: '',
+                options: [5000, 2000],
+                desc: 'Kasir harus memberi kembalian Rp6.000, tetapi pecahan Rp1.000 sedang habis! Tersedia hanya pecahan Rp5.000 dan Rp2.000.',
+                optimalInfo: '<strong>Mengapa Greedy Gagal?</strong> Greedy langsung serakah mengambil pecahan terbesar (Rp5.000), menyisakan Rp1.000 yang tidak bisa dibayar dengan Rp2.000! Padahal <strong>Solusi Optimalnya adalah 3 lembar Rp2.000</strong> (Rp2.000 + Rp2.000 + Rp2.000 = Rp6.000).'
+            },
+            air800: {
+                target: 800,
+                unit: '',
+                suffix: ' ml',
+                options: [500, 400, 100],
+                desc: 'Isi teko dengan air sebanyak 800 ml menggunakan gelas takar berukuran 500 ml, 400 ml, dan 100 ml.',
+                optimalInfo: '<strong>Perbandingan Langkah:</strong> Greedy mengambil gelas terbesar dulu: 500 ml + 100 ml + 100 ml + 100 ml = <strong>4 kali tuang</strong>. Sedangkan <strong>Solusi Optimalnya adalah 2 kali gelas 400 ml</strong> (400 + 400 = 800 ml) — hanya butuh <strong>2 kali tuang</strong>!'
+            }
+        };
+
+        let currentGreedyKey = 'kasir18';
+        let greedyCurrentTotal = 0;
+        let greedySteps = [];
+
+        function formatGreedyVal(val, scen) {
+            if (scen.unit === 'Rp') return 'Rp' + val.toLocaleString('id-ID');
+            return val + scen.suffix;
+        }
+
+        function setGreedyScenario(key) {
+            currentGreedyKey = key;
+            document.querySelectorAll('.greedy-scen-btn').forEach(btn => {
+                btn.classList.remove('bg-accent-500', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById('btn-greedy-' + key);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                activeBtn.classList.add('bg-accent-500', 'text-white');
+            }
+            resetGreedySim();
+        }
+
+        function resetGreedySim() {
+            const scen = greedyScenarios[currentGreedyKey];
+            greedyCurrentTotal = 0;
+            greedySteps = [];
+            document.getElementById('greedy-desc').textContent = scen.desc;
+            document.getElementById('greedy-target-label').textContent = formatGreedyVal(scen.target, scen);
+            document.getElementById('greedy-analysis-text').innerHTML = 'Pilih pecahan/gelas di samping atau tekan tombol <em>Langkah Greedy Otomatis</em> untuk melihat hasilnya.';
+
+            // Render tombol opsi
+            const optContainer = document.getElementById('greedy-options-container');
+            optContainer.innerHTML = '';
+            scen.options.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-skybrand-600 border border-skybrand-500/40 text-white font-bold text-xs sm:text-sm transition transform active:scale-95';
+                btn.textContent = '+ ' + formatGreedyVal(val, scen);
+                btn.onclick = () => pickGreedyItem(val);
+                optContainer.appendChild(btn);
+            });
+
+            updateGreedyUI();
+        }
+
+        function pickGreedyItem(val) {
+            const scen = greedyScenarios[currentGreedyKey];
+            if (greedyCurrentTotal + val > scen.target) {
+                showToast(`Melebihi target ${formatGreedyVal(scen.target, scen)}! Sisa hanya ${formatGreedyVal(scen.target - greedyCurrentTotal, scen)}.`, 'warning');
+                return;
+            }
+            greedyCurrentTotal += val;
+            greedySteps.push(val);
+            markMilestone('sim_greedy');
+            updateGreedyUI();
+        }
+
+        function runGreedyAutoStep() {
+            const scen = greedyScenarios[currentGreedyKey];
+            const rem = scen.target - greedyCurrentTotal;
+            if (rem === 0) {
+                showToast('Target sudah tercapai!', 'success');
+                return;
+            }
+            // Cari opsi terbesar yang <= sisa
+            const largestFit = scen.options.find(opt => opt <= rem);
+            if (largestFit) {
+                pickGreedyItem(largestFit);
+            } else {
+                // Kasus Greedy buntu (Rp6.000 sisa Rp1.000)
+                document.getElementById('greedy-analysis-text').innerHTML = `
+                    <span class="text-rose-400 font-bold block mb-1">⚠️ Greedy Terjebak Jalan Buntu!</span>
+                    Sisa kembalian tinggal <strong>Rp1.000</strong>, sedangkan pecahan terkecil yang tersedia hanya <strong>Rp2.000</strong>. ${scen.optimalInfo}
+                `;
+                showToast('Greedy gagal melanjutkan karena sisa tidak cukup!', 'warning');
+            }
+        }
+
+        function updateGreedyUI() {
+            const scen = greedyScenarios[currentGreedyKey];
+            const rem = scen.target - greedyCurrentTotal;
+            const pct = Math.round((greedyCurrentTotal / scen.target) * 100);
+
+            document.getElementById('greedy-current-label').textContent = formatGreedyVal(greedyCurrentTotal, scen);
+            document.getElementById('greedy-rem-label').textContent = formatGreedyVal(rem, scen);
+            document.getElementById('greedy-bar').style.width = pct + '%';
+            document.getElementById('greedy-step-count').textContent = greedySteps.length;
+
+            const listEl = document.getElementById('greedy-steps-list');
+            if (greedySteps.length === 0) {
+                listEl.innerHTML = '<span class="text-slate-500 italic">Belum ada pilihan diambil...</span>';
+            } else {
+                listEl.innerHTML = greedySteps.map((s, idx) =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-skybrand-600/30 border border-skybrand-500 text-skybrand-200 font-semibold">Langkah ${idx + 1}: ${formatGreedyVal(s, scen)}</span>`
+                ).join('');
+            }
+
+            // Cek kondisi selesai atau buntu
+            if (rem === 0) {
+                document.getElementById('greedy-analysis-text').innerHTML = `
+                    <span class="text-emerald-400 font-bold block mb-1">✅ Target Tercapai dalam ${greedySteps.length} Langkah!</span>
+                    ${scen.optimalInfo}
+                `;
+            } else if (currentGreedyKey === 'kasir6' && rem === 1000) {
+                document.getElementById('greedy-analysis-text').innerHTML = `
+                    <span class="text-rose-400 font-bold block mb-1">⚠️ Greedy Gagal Memberi Kembalian Pas!</span>
+                    Karena mengambil Rp5.000 di awal, sisa Rp1.000 tidak bisa dibayar. ${scen.optimalInfo}
+                `;
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           4. SIMULASI INTERAKTIF MATERI 3: PERSOALAN KNAPSACK (RANSEL 5 KG)
+        ------------------------------------------------------------------------- */
+        const knapsackItems = [
+            { id: 1, name: 'Jaket Tebal', weight: 3, value: 8, icon: 'fa-shirt', color: 'text-skybrand-400' },
+            { id: 2, name: 'Kompor Portabel', weight: 3, value: 7, icon: 'fa-fire-burner', color: 'text-accent-400' },
+            { id: 3, name: 'Makanan Siap Saji', weight: 2, value: 6, icon: 'fa-burger', color: 'text-emerald-400' },
+            { id: 4, name: 'Powerbank', weight: 1, value: 4, icon: 'fa-battery-full', color: 'text-purple-400' }
+        ];
+        let selectedKnapsackIds = new Set();
+
+        function renderKnapsackCards() {
+            const grid = document.getElementById('knapsack-items-grid');
+            grid.innerHTML = '';
+            knapsackItems.forEach(item => {
+                const isSelected = selectedKnapsackIds.has(item.id);
+                const card = document.createElement('div');
+                card.onclick = () => toggleKnapsackItem(item.id);
+                card.className = `cursor-pointer rounded-2xl p-4 border-2 transition transform hover:-translate-y-1 select-none ${
+                    isSelected
+                        ? 'bg-skybrand-600/25 border-accent-500 shadow-lg shadow-accent-500/20'
+                        : 'bg-navy-900/90 border-white/15 hover:border-skybrand-400'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl ${item.color}">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isSelected ? 'bg-accent-500 text-white' : 'bg-white/10 text-slate-300'}">
+                            ${isSelected ? 'Terpilih ✓' : 'Klik Pilih'}
+                        </span>
+                    </div>
+                    <h4 class="font-display font-bold text-base text-white">${item.id}. ${item.name}</h4>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-between text-xs">
+                        <span class="text-skybrand-200">Berat: <strong class="text-white">${item.weight} kg</strong></span>
+                        <span class="text-accent-300">Manfaat: <strong class="text-white">${item.value} poin</strong></span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            updateKnapsackStatus();
+        }
+
+        function toggleKnapsackItem(id) {
+            if (selectedKnapsackIds.has(id)) {
+                selectedKnapsackIds.delete(id);
+            } else {
+                selectedKnapsackIds.add(id);
+            }
+            markMilestone('sim_knapsack');
+            renderKnapsackCards();
+        }
+
+        function resetKnapsack() {
+            selectedKnapsackIds.clear();
+            renderKnapsackCards();
+        }
+
+        function showOptimalKnapsack() {
+            selectedKnapsackIds = new Set([1, 3]); // Jaket Tebal (3kg, 8) + Makanan Siap Saji (2kg, 6) = 5kg, 14 poin
+            markMilestone('sim_knapsack');
+            renderKnapsackCards();
+            showToast('Kombinasi terbaik ditampilkan: Jaket Tebal + Makanan Siap Saji!', 'success');
+        }
+
+        function updateKnapsackStatus() {
+            let totalWeight = 0;
+            let totalValue = 0;
+            selectedKnapsackIds.forEach(id => {
+                const it = knapsackItems.find(x => x.id === id);
+                if (it) {
+                    totalWeight += it.weight;
+                    totalValue += it.value;
+                }
+            });
+
+            const wDisplay = document.getElementById('knapsack-weight-display');
+            const wBar = document.getElementById('knapsack-weight-bar');
+            const vDisplay = document.getElementById('knapsack-value-display');
+            const statusBox = document.getElementById('knapsack-status-box');
+
+            wDisplay.textContent = `${totalWeight} / 5 kg`;
+            vDisplay.textContent = `${totalValue} Poin`;
+            const pct = Math.min(100, (totalWeight / 5) * 100);
+            wBar.style.width = pct + '%';
+
+            if (totalWeight > 5) {
+                wDisplay.className = 'font-display font-extrabold text-lg text-rose-400';
+                wBar.className = 'bg-rose-500 h-full rounded-full transition-all duration-300';
+                statusBox.className = 'p-4 rounded-xl bg-rose-950/80 border border-rose-500 text-xs sm:text-sm leading-relaxed text-rose-100';
+                statusBox.innerHTML = `<strong class="text-rose-400 block mb-1">⚠️ Kapasitas Tas Terlampaui (${totalWeight} kg > 5 kg)!</strong>Ransel tidak muat menampung seluruh barang pilihanmu. Keluarkan salah satu barang agar beratnya maksimal 5 kg.`;
+            } else if (totalWeight === 0) {
+                wDisplay.className = 'font-display font-extrabold text-lg text-skybrand-400';
+                wBar.className = 'bg-skybrand-500 h-full rounded-full transition-all duration-300';
+                statusBox.className = 'p-4 rounded-xl bg-slate-800/90 border border-slate-600 text-xs sm:text-sm leading-relaxed text-slate-200';
+                statusBox.innerHTML = `<strong class="text-skybrand-300 block mb-1">Status Ransel:</strong>Ransel masih kosong. Klik kartu barang di atas untuk mulai mengemas maksimal 5 kg!`;
+            } else if (totalValue === 14 && totalWeight <= 5) {
+                wDisplay.className = 'font-display font-extrabold text-lg text-emerald-400';
+                wBar.className = 'bg-emerald-500 h-full rounded-full transition-all duration-300';
+                statusBox.className = 'p-4 rounded-xl bg-emerald-950/80 border border-emerald-500 text-xs sm:text-sm leading-relaxed text-emerald-100';
+                statusBox.innerHTML = `<strong class="text-emerald-400 block mb-1">🏆 KOMBINASI PALING OPTIMAL (Berat 5 kg, Manfaat 14 Poin)!</strong>Hebat! Dengan menggabungkan <strong>Jaket Tebal (3 kg, 8 poin) + Makanan Siap Saji (2 kg, 6 poin)</strong>, kapasitas 5 kg terisi penuh dengan manfaat tertinggi yang mungkin dicapai.`;
+            } else {
+                wDisplay.className = 'font-display font-extrabold text-lg text-skybrand-400';
+                wBar.className = 'bg-skybrand-500 h-full rounded-full transition-all duration-300';
+                statusBox.className = 'p-4 rounded-xl bg-navy-800/90 border border-skybrand-400/50 text-xs sm:text-sm leading-relaxed text-skybrand-100';
+                statusBox.innerHTML = `<strong class="text-accent-400 block mb-1">✓ Kapasitas Aman (${totalWeight} kg ≤ 5 kg), Manfaat: ${totalValue} Poin</strong>Kombinasi ini valid, namun <strong>belum paling optimal</strong>! Coba cari kombinasi lain yang bisa mencapai <strong>14 poin</strong> dalam batas 5 kg.`;
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           5. SIMULASI INTERAKTIF MATERI 4: DYNAMIC PROGRAMMING (KOIN)
+        ------------------------------------------------------------------------- */
+        let dpCoins = [1000, 2000, 1000, 5000, 2000];
+        let dpComputedCount = 0;
+
+        function renderDPVisual() {
+            const container = document.getElementById('dp-stacks-visual');
+            container.innerHTML = '';
+            dpCoins.forEach((val, idx) => {
+                const isDone = idx < dpComputedCount;
+                const isNext = idx === dpComputedCount;
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border text-center transition-all duration-300 ${
+                    isDone
+                        ? 'bg-emerald-950/70 border-emerald-500 text-white'
+                        : isNext
+                        ? 'bg-skybrand-900/70 border-accent-400 text-white ring-2 ring-accent-500/40'
+                        : 'bg-slate-800/60 border-slate-700 text-slate-400'
+                }`;
+                card.innerHTML = `
+                    <span class="text-[11px] uppercase font-bold block ${idx === 5 ? 'text-accent-400' : 'text-skybrand-300'}">
+                        Tumpukan ${idx + 1} ${idx === 5 ? '(Baru)' : ''}
+                    </span>
+                    <div class="my-2 text-2xl ${isDone ? 'text-emerald-400' : 'text-amber-400'}">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <strong class="text-sm block">Rp${val.toLocaleString('id-ID')}</strong>
+                    <span class="text-[10px] mt-1 inline-block px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}">
+                        ${isDone ? 'Tercatat ✓' : 'Menunggu'}
+                    </span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function stepDP() {
+            if (dpComputedCount >= dpCoins.length) {
+                showToast('Semua tumpukan yang tersedia sudah tercatat di tabel memo!', 'info');
+                return;
+            }
+            dpComputedCount++;
+            markMilestone('sim_dp');
+            renderDPVisual();
+            updateDPTable();
+
+            if (dpComputedCount === 5 && dpCoins.length === 5) {
+                document.getElementById('btn-dp-add6').classList.remove('hidden');
+                showToast('5 tumpukan selesai dicatat! Sekarang coba tambah Tumpukan ke-6.', 'success');
+            }
+        }
+
+        function addSixthCoinDP() {
+            if (dpCoins.length === 5) {
+                dpCoins.push(5000);
+                document.getElementById('btn-dp-add6').classList.add('hidden');
+                renderDPVisual();
+                showToast('Tumpukan ke-6 (Rp5.000) ditambahkan! Klik "Hitung Tumpukan Berikutnya".', 'info');
+            }
+        }
+
+        function updateDPTable() {
+            const tbody = document.getElementById('dp-memo-tbody');
+            if (dpComputedCount === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-500 italic">Tekan tombol "Hitung Tumpukan Berikutnya" untuk mulai mencatat...</td></tr>';
+                document.getElementById('dp-total-auto').textContent = 'Rp0';
+                return;
+            }
+
+            let rowsHTML = '';
+            let runningTotal = 0;
+            for (let i = 0; i < dpComputedCount; i++) {
+                const prev = runningTotal;
+                const curr = dpCoins[i];
+                runningTotal += curr;
+                const formula = i === 0
+                    ? `Rp${curr.toLocaleString('id-ID')} (Awal)`
+                    : `Catatan[${i}] (Rp${prev.toLocaleString('id-ID')}) + Rp${curr.toLocaleString('id-ID')}`;
+                rowsHTML += `
+                    <tr class="${i === 5 ? 'bg-accent-500/20 font-semibold' : ''}">
+                        <td class="py-2 px-2 text-skybrand-200">Tumpukan ${i + 1}</td>
+                        <td class="py-2 px-2">Rp${curr.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-2 text-slate-300">${formula}</td>
+                        <td class="py-2 px-2 font-bold text-emerald-400">Rp${runningTotal.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = rowsHTML;
+            document.getElementById('dp-total-auto').textContent = 'Rp' + runningTotal.toLocaleString('id-ID');
+
+            if (dpComputedCount === 6) {
+                document.getElementById('dp-comparison-info').innerHTML = `
+                    <p class="text-emerald-300 font-bold">⚡ Penghematan Waktu Terbukti!</p>
+                    <p><strong>Tanpa DP (Hitung Ulang):</strong> Kamu harus menghitung ulang 6 kali dari Tumpukan 1 sampai 6 (1.000 + 2.000 + 1.000 + 5.000 + 2.000 + 5.000).</p>
+                    <p><strong>Dengan DP (Memo):</strong> Kamu cukup mengambil catatan akhir Tumpukan ke-5 (<strong>Rp11.000</strong>) lalu menambah Rp5.000 = <strong>Rp16.000</strong> hanya dalam <strong>1 operasi penjumlahan</strong>!</p>
+                `;
+            }
+        }
+
+        function resetDP() {
+            dpCoins = [1000, 2000, 1000, 5000, 2000];
+            dpComputedCount = 0;
+            document.getElementById('btn-dp-add6').classList.add('hidden');
+            document.getElementById('dp-comparison-info').innerHTML = '<p>Selesaikan perhitungan 5 tumpukan pertama (Rp1.000, Rp2.000, Rp1.000, Rp5.000, Rp2.000), lalu tambahkan tumpukan ke-6 sebesar Rp5.000 untuk melihat bagaimana DP menghemat langkah!</p>';
+            renderDPVisual();
+            updateDPTable();
+        }
+
+        /* -------------------------------------------------------------------------
+           6. SIMULASI INTERAKTIF MATERI 5: ANTREAN REKURSI & MENARA HANOI
+        ------------------------------------------------------------------------- */
+        let queueTimer = null;
+
+        function renderQueueVisual(activeIdx = -1, phase = 'idle', knownRanks = {}) {
+            const container = document.getElementById('queue-visual-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const isYou = i === 5;
+                const isBase = i === 1;
+                const isActive = i === activeIdx;
+                const rankKnown = knownRanks[i];
+
+                const box = document.createElement('div');
+                box.className = `p-3 rounded-2xl border text-center transition-all duration-300 ${
+                    isActive
+                        ? 'bg-accent-500/30 border-accent-400 scale-105 shadow-lg'
+                        : rankKnown
+                        ? 'bg-emerald-950/70 border-emerald-500'
+                        : 'bg-slate-800/80 border-slate-700'
+                }`;
+                box.innerHTML = `
+                    <span class="text-[10px] font-bold uppercase block ${isBase ? 'text-accent-400' : isYou ? 'text-skybrand-300' : 'text-slate-400'}">
+                        ${isBase ? 'Depan (Base Case)' : isYou ? 'Kamu (Start)' : 'Antrean'}
+                    </span>
+                    <div class="my-2 text-2xl ${isActive ? 'text-accent-400' : 'text-skybrand-300'}">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <strong class="text-xs block">Siswa #${i}</strong>
+                    <span class="mt-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        rankKnown ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400'
+                    }">
+                        ${rankKnown ? `Urutan ke-${rankKnown}` : '?'}
+                    </span>
+                `;
+                container.appendChild(box);
+            }
+        }
+
+        function startQueueRecursion() {
+            resetQueueRecursion();
+            markMilestone('sim_rekursi');
+            const logBox = document.getElementById('queue-log-box');
+            const timeline = [
+                { idx: 5, known: {}, msg: '📥 Pemanggilan: Siswa #5 bertanya ke depan → memanggil hitungUrutan(4)...' },
+                { idx: 4, known: {}, msg: '📥 Pemanggilan: Siswa #4 bertanya ke depan → memanggil hitungUrutan(3)...' },
+                { idx: 3, known: {}, msg: '📥 Pemanggilan: Siswa #3 bertanya ke depan → memanggil hitungUrutan(2)...' },
+                { idx: 2, known: {}, msg: '📥 Pemanggilan: Siswa #2 bertanya ke depan → memanggil hitungUrutan(1)...' },
+                { idx: 1, known: { 1: 1 }, msg: '🛑 BASE CASE TERCAPAI: Siswa #1 melihat kasir di depannya! Jawab: "Saya urutan ke-1".' },
+                { idx: 2, known: { 1: 1, 2: 2 }, msg: '📤 Pengembalian: Siswa #2 menerima (1), lalu menghitung 1 + 1 = urutan ke-2.' },
+                { idx: 3, known: { 1: 1, 2: 2, 3: 3 }, msg: '📤 Pengembalian: Siswa #3 menerima (2), lalu menghitung 2 + 1 = urutan ke-3.' },
+                { idx: 4, known: { 1: 1, 2: 2, 3: 3, 4: 4 }, msg: '📤 Pengembalian: Siswa #4 menerima (3), lalu menghitung 3 + 1 = urutan ke-4.' },
+                { idx: 5, known: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, msg: '✅ SELESAI: Kamu (Siswa #5) menerima jawaban akhir: Urutan ke-5!' }
+            ];
+
+            let step = 0;
+            queueTimer = setInterval(() => {
+                if (step >= timeline.length) {
+                    clearInterval(queueTimer);
+                    return;
+                }
+                const item = timeline[step];
+                renderQueueVisual(item.idx, 'run', item.known);
+                logBox.textContent = item.msg;
+                step++;
+            }, 950);
+        }
+
+        function resetQueueRecursion() {
+            if (queueTimer) clearInterval(queueTimer);
+            renderQueueVisual(-1, 'idle', {});
+            document.getElementById('queue-log-box').innerHTML = 'Status: Siap memulai pemanggilan fungsi <code>hitungUrutan(Siswa_5)</code>...';
+        }
+
+        /* --- PERMAINAN MENARA HANOI (3 CAKRAM) --- */
+        let hanoiPegs = [[3, 2, 1], [], []]; // 3 = terbesar, 1 = terkecil
+        let selectedPegIndex = null;
+        let hanoiMoveCount = 0;
+        let hanoiAutoTimer = null;
+
+        const diskStyles = {
+            3: { width: '88%', bg: 'bg-navy-900', label: 'Cakram 3 (Besar)' },
+            2: { width: '66%', bg: 'bg-skybrand-600', label: 'Cakram 2 (Sedang)' },
+            1: { width: '44%', bg: 'bg-accent-500', label: 'Cakram 1 (Kecil)' }
+        };
+
+        function renderHanoi() {
+            for (let p = 0; p < 3; p++) {
+                const pegEl = document.getElementById('peg-' + p);
+                pegEl.innerHTML = '';
+                if (selectedPegIndex === p) {
+                    pegEl.classList.add('selected-peg');
+                } else {
+                    pegEl.classList.remove('selected-peg');
+                }
+
+                hanoiPegs[p].forEach(diskSize => {
+                    const disk = document.createElement('div');
+                    const st = diskStyles[diskSize];
+                    disk.className = `hanoi-disk ${st.bg}`;
+                    disk.style.width = st.width;
+                    disk.textContent = diskSize;
+                    pegEl.appendChild(disk);
+                });
+            }
+            document.getElementById('hanoi-moves').textContent = hanoiMoveCount;
+        }
+
+        function clickHanoiPeg(pegIdx) {
+            if (hanoiAutoTimer) return;
+            const msgEl = document.getElementById('hanoi-message');
+
+            if (selectedPegIndex === null) {
+                if (hanoiPegs[pegIdx].length === 0) {
+                    msgEl.textContent = 'Tiang tersebut kosong! Pilih tiang yang memiliki cakram.';
+                    return;
+                }
+                selectedPegIndex = pegIdx;
+                msgEl.textContent = `Cakram teratas dari Tiang ${['A', 'B', 'C'][pegIdx]} diangkat. Klik tiang tujuan!`;
+                renderHanoi();
+            } else if (selectedPegIndex === pegIdx) {
+                selectedPegIndex = null;
+                msgEl.textContent = 'Pilihan dibatalkan.';
+                renderHanoi();
+            } else {
+                moveHanoiDirect(selectedPegIndex, pegIdx);
+                selectedPegIndex = null;
+                renderHanoi();
+            }
+        }
+
+        function moveHanoiDirect(fromPeg, toPeg) {
+            const msgEl = document.getElementById('hanoi-message');
+            if (hanoiPegs[fromPeg].length === 0) {
+                msgEl.textContent = `Tiang ${['A', 'B', 'C'][fromPeg]} kosong!`;
+                return false;
+            }
+            const movingDisk = hanoiPegs[fromPeg][hanoiPegs[fromPeg].length - 1];
+            const targetTopDisk = hanoiPegs[toPeg][hanoiPegs[toPeg].length - 1];
+
+            if (targetTopDisk && movingDisk > targetTopDisk) {
+                msgEl.textContent = '❌ Melanggar aturan! Cakram besar tidak boleh di atas cakram kecil.';
+                showToast('Cakram besar tidak boleh di atas cakram kecil!', 'warning');
+                return false;
+            }
+
+            hanoiPegs[fromPeg].pop();
+            hanoiPegs[toPeg].push(movingDisk);
+            hanoiMoveCount++;
+            markMilestone('sim_hanoi');
+            renderHanoi();
+
+            if (hanoiPegs[2].length === 3) {
+                msgEl.textContent = `🎉 SELAMAT! Kamu memindahkan semua cakram ke Tiang C dalam ${hanoiMoveCount} langkah!`;
+                showToast(`Menara Hanoi selesai dalam ${hanoiMoveCount} langkah!`, 'success');
+            } else {
+                msgEl.textContent = `Cakram ${movingDisk} dipindahkan dari Tiang ${['A', 'B', 'C'][fromPeg]} ke Tiang ${['A', 'B', 'C'][toPeg]}.`;
+            }
+            return true;
+        }
+
+        function autoSolveHanoi() {
+            resetHanoi();
+            const moves = [];
+            function solveRec(n, src, aux, dst) {
+                if (n === 0) return;
+                solveRec(n - 1, src, dst, aux);
+                moves.push([src, dst]);
+                solveRec(n - 1, aux, src, dst);
+            }
+            solveRec(3, 0, 1, 2);
+
+            let i = 0;
+            hanoiAutoTimer = setInterval(() => {
+                if (i >= moves.length) {
+                    clearInterval(hanoiAutoTimer);
+                    hanoiAutoTimer = null;
+                    return;
+                }
+                moveHanoiDirect(moves[i][0], moves[i][1]);
+                i++;
+            }, 650);
+        }
+
+        function resetHanoi() {
+            if (hanoiAutoTimer) {
+                clearInterval(hanoiAutoTimer);
+                hanoiAutoTimer = null;
+            }
+            hanoiPegs = [[3, 2, 1], [], []];
+            selectedPegIndex = null;
+            hanoiMoveCount = 0;
+            document.getElementById('hanoi-message').textContent = 'Klik Tiang A untuk mulai memindahkan cakram.';
+            renderHanoi();
+        }
+
+        /* -------------------------------------------------------------------------
+           7. MENU PERBANDINGAN: FILTER TABEL
+        ------------------------------------------------------------------------- */
+        function filterComparison(filterKey) {
+            document.querySelectorAll('.comp-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-navy-900', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.target.classList.remove('bg-slate-100', 'text-slate-700');
+            event.target.classList.add('bg-navy-900', 'text-white');
+
+            document.querySelectorAll('#comparison-table-body tr').forEach(row => {
+                if (filterKey === 'all' || row.dataset.row === filterKey) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        /* -------------------------------------------------------------------------
+           8. MENU ANALISIS DAN JUSTIFIKASI (NAVIGASI)
+        ------------------------------------------------------------------------- */
+        let selectedNavChoice = null;
+
+        function selectNavStrategy(choice) {
+            selectedNavChoice = choice;
+            ['greedy', 'dp'].forEach(k => {
+                const card = document.getElementById('card-nav-' + k);
+                const icon = document.getElementById('icon-nav-' + k);
+                if (k === choice) {
+                    card.classList.add('border-accent-500', 'bg-white', 'shadow-md');
+                    card.classList.remove('border-slate-200', 'bg-slate-50');
+                    icon.className = 'fa-solid fa-circle-check text-xl text-accent-500';
+                } else {
+                    card.classList.remove('border-accent-500', 'bg-white', 'shadow-md');
+                    card.classList.add('border-slate-200', 'bg-slate-50');
+                    icon.className = 'fa-regular fa-circle text-xl text-slate-400';
+                }
+            });
+        }
+
+        function submitNavJustification() {
+            const compareText = document.getElementById('nav-ans-compare').value.trim();
+            const justifyText = document.getElementById('nav-ans-justify').value.trim();
+
+            if (!selectedNavChoice) {
+                showToast('Pilih salah satu alternatif strategi (Greedy atau Dynamic Programming) terlebih dahulu!', 'warning');
+                return;
+            }
+            if (compareText.length < 10 || justifyText.length < 10) {
+                showToast('Lengkapi alasan perbandingan dan justifikasimu minimal satu kalimat!', 'warning');
+                return;
+            }
+
+            markMilestone('analisis_navigasi');
+            const fb = document.getElementById('nav-feedback');
+            fb.classList.remove('hidden');
+
+            const choiceName = selectedNavChoice === 'dp' ? 'Dynamic Programming' : 'Strategi Greedy';
+            fb.innerHTML = `
+                <p class="font-bold text-navy-900">✅ Analisis Tersimpan! Pilihanmu: <span class="text-accent-600">${choiceName}</span></p>
+                <p class="text-slate-700"><strong>Kunci Justifikasi Sesuai Bahan Ajar:</strong></p>
+                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                    <li><strong>Jika memilih Dynamic Programming (Rekomendasi Utama untuk Ketepatan Rute):</strong> Dijamin menemukan rute tercepat dan paling optimal secara keseluruhan dari rumah ke sekolah karena menyimpan jarak terpendek di setiap persimpangan, dengan konsekuensi membutuhkan kapasitas memori (RAM) lebih besar.</li>
+                    <li><strong>Jika memilih Greedy (Rekomendasi untuk Perangkat Terbatas):</strong> Waktu proses sangat cepat dan sangat hemat memori sehingga ringan dijalankan pada ponsel spesifikasi rendah, namun memiliki keterbatasan risiko terjebak jalan buntu atau memutar jauh di akhir perjalanan.</li>
+                </ul>
+            `;
+            showToast('Analisis dan justifikasi berhasil diperiksa!', 'success');
+        }
+
+        /* -------------------------------------------------------------------------
+           9. MENU LATIHAN INTERAKTIF (LKPD STUDI KASUS 1 & 2)
+        ------------------------------------------------------------------------- */
+        const quotaPackages = [
+            { id: 'A', name: 'Paket Belajar 15 GB', gb: 15, price: 30000 },
+            { id: 'B', name: 'Paket Streaming 12 GB', gb: 12, price: 25000 },
+            { id: 'C', name: 'Paket Media Sosial 10 GB', gb: 10, price: 25000 },
+            { id: 'D', name: 'Paket Malam 8 GB', gb: 8, price: 15000 }
+        ];
+        let lkpd1GreedySel = new Set();
+        let lkpd1KnapsackSel = new Set();
+
+        function initLKPD1() {
+            const list = document.getElementById('lkpd1-packages-list');
+            list.innerHTML = quotaPackages.map(p => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-bold text-skybrand-600">Pilihan (${p.id})</span>
+                    <h4 class="font-bold text-navy-900 text-sm mt-0.5">${p.name}</h4>
+                    <div class="mt-2 flex justify-between text-xs text-slate-600">
+                        <span>Kuota: <strong>${p.gb} GB</strong></span>
+                        <span>Harga: <strong>Rp${p.price.toLocaleString('id-ID')}</strong></span>
+                    </div>
+                </div>
+            `).join('');
+
+            renderLKPD1Buttons();
+        }
+
+        function renderLKPD1Buttons() {
+            const gContainer = document.getElementById('lkpd1-greedy-btns');
+            const kContainer = document.getElementById('lkpd1-knapsack-btns');
+
+            gContainer.innerHTML = quotaPackages.map(p => {
+                const active = lkpd1GreedySel.has(p.id);
+                return `<button onclick="toggleLKPD1('greedy', '${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    active ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-orange-100'
+                }">(${p.id}) ${p.gb} GB - Rp${p.price / 1000}rb</button>`;
+            }).join('');
+
+            kContainer.innerHTML = quotaPackages.map(p => {
+                const active = lkpd1KnapsackSel.has(p.id);
+                return `<button onclick="toggleLKPD1('knapsack', '${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    active ? 'bg-skybrand-600 text-white border-skybrand-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-skybrand-100'
+                }">(${p.id}) ${p.gb} GB - Rp${p.price / 1000}rb</button>`;
+            }).join('');
+
+            updateLKPD1Summary();
+        }
+
+        function toggleLKPD1(mode, id) {
+            const targetSet = mode === 'greedy' ? lkpd1GreedySel : lkpd1KnapsackSel;
+            if (targetSet.has(id)) {
+                targetSet.delete(id);
+            } else {
+                // Cek anggaran maksimal Rp50.000
+                let currentCost = 0;
+                targetSet.forEach(pid => currentCost += quotaPackages.find(x => x.id === pid).price);
+                const addItem = quotaPackages.find(x => x.id === id);
+                if (currentCost + addItem.price > 50000) {
+                    showToast('Anggaran maksimal Rp50.000 terlampaui!', 'warning');
+                    return;
+                }
+                targetSet.add(id);
+            }
+            renderLKPD1Buttons();
+        }
+
+        function updateLKPD1Summary() {
+            let gCost = 0, gGb = 0;
+            lkpd1GreedySel.forEach(id => {
+                const p = quotaPackages.find(x => x.id === id);
+                gCost += p.price; gGb += p.gb;
+            });
+            document.getElementById('lkpd1-greedy-cost').textContent = 'Rp' + gCost.toLocaleString('id-ID');
+            document.getElementById('lkpd1-greedy-gb').textContent = gGb + ' GB';
+
+            let kCost = 0, kGb = 0;
+            lkpd1KnapsackSel.forEach(id => {
+                const p = quotaPackages.find(x => x.id === id);
+                kCost += p.price; kGb += p.gb;
+            });
+            document.getElementById('lkpd1-knapsack-cost').textContent = 'Rp' + kCost.toLocaleString('id-ID');
+            document.getElementById('lkpd1-knapsack-gb').textContent = kGb + ' GB';
+        }
+
+        function resetLKPD1() {
+            lkpd1GreedySel.clear();
+            lkpd1KnapsackSel.clear();
+            renderLKPD1Buttons();
+        }
+
+        function checkLKPD1() {
+            const fb = document.getElementById('lkpd1-feedback');
+            fb.classList.remove('hidden');
+            markMilestone('lkpd_1');
+
+            const isGreedyCorrect = lkpd1GreedySel.has('A') && lkpd1GreedySel.has('D') && lkpd1GreedySel.size === 2;
+            const isKnapsackCorrect = (lkpd1KnapsackSel.has('A') && lkpd1KnapsackSel.has('D') && lkpd1KnapsackSel.size === 2);
+            // Catatan: Paket A (30rb, 15GB) + Paket D (15rb, 8GB) = 45rb, 23GB!
+            // Cek juga B+C = 50rb, 22GB.
+
+            fb.innerHTML = `
+                <p class="font-bold text-navy-900 mb-1">📊 Pembahasan Studi Kasus 1 (Paket Kuota Anggaran Rp50.000):</p>
+                <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                    <li><strong>Pendekatan Greedy (Kuota Terbesar Dulu):</strong> Mengambil <strong>(A) Paket Belajar 15 GB (Rp30.000)</strong> terlebih dahulu, sisa anggaran Rp20.000 lalu mengambil <strong>(D) Paket Malam 8 GB (Rp15.000)</strong>. Total biaya: <strong>Rp45.000</strong> dengan total kuota <strong>23 GB</strong>. ${isGreedyCorrect ? '<span class="text-emerald-600 font-bold">(Pilihan Greedy-mu Tepat!)</span>' : ''}</li>
+                    <li><strong>Pendekatan Knapsack (Optimasi Total Kuota ≤ Rp50.000):</strong> Menguji seluruh kombinasi yang muat anggaran Rp50.000: kombinasi <strong>(B) 12 GB + (C) 10 GB</strong> menghabiskan Rp50.000 tetapi hanya mendapat <strong>22 GB</strong>. Sedangkan kombinasi <strong>(A) 15 GB + (D) 8 GB</strong> hanya menghabiskan <strong>Rp45.000</strong> namun menghasilkan total kuota tertinggi yaitu <strong>23 GB</strong>! ${isKnapsackCorrect ? '<span class="text-emerald-600 font-bold">(Pilihan Knapsack-mu Optimal!)</span>' : ''}</li>
+                    <li><strong>Kesimpulan:</strong> Memaksimalkan seluruh anggaran (Rp50.000 pada B+C) tidak selalu menghasilkan manfaat terbesar; evaluasi kombinasi Knapsack membuktikan A+D lebih optimal (lebih hemat Rp5.000 dan lebih besar 1 GB).</li>
+                </ul>
+            `;
+            showToast('Pembahasan Studi Kasus 1 ditampilkan!', 'success');
+        }
+
+        function checkLKPD2() {
+            const expected = [1000, 3000, 4000, 9000, 11000, 16000];
+            let correctCount = 0;
+
+            expected.forEach((ans, idx) => {
+                const inputVal = parseInt(document.getElementById('lkpd2-t' + (idx + 1)).value);
+                const statusCell = document.getElementById('lkpd2-s' + (idx + 1));
+                if (inputVal === ans) {
+                    correctCount++;
+                    statusCell.innerHTML = '<span class="text-emerald-600 font-bold">Benar ✓</span>';
+                } else {
+                    statusCell.innerHTML = `<span class="text-rose-600 font-bold">Seharusnya Rp${ans.toLocaleString('id-ID')}</span>`;
+                }
+            });
+
+            markMilestone('lkpd_2');
+            const fb = document.getElementById('lkpd2-feedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <p class="font-bold text-navy-900 mb-1">✅ Skor Tabel DP Kamu: ${correctCount} / 6 Benar</p>
+                <p class="text-slate-700"><strong>Pembahasan & Justifikasi Efisiensi (Waktu vs Memori):</strong></p>
+                <p class="text-slate-700 mt-1">
+                    Saat Tumpukan ke-6 (Rp5.000) ditambahkan, pendekatan <strong>Dynamic Programming</strong> cukup mengambil catatan akhir Tumpukan ke-5 (<strong>Rp11.000</strong>) dan menambahkan Rp5.000 menjadi <strong>Rp16.000</strong> (hanya 1 langkah). Sebaliknya, menghitung ulang dari awal membutuhkan 6 langkah berulang. DP mengorbankan sedikit ruang memori untuk tabel catatan agar waktu eksekusi jauh lebih cepat.
+                </p>
+            `;
+            showToast('Tabel akumulasi DP dan justifikasi berhasil diperiksa!', 'success');
+        }
+
+        /* -------------------------------------------------------------------------
+           10. KUIS EVALUASI OTOMATIS (15 SOAL SESUAI BAHAN AJAR)
+        ------------------------------------------------------------------------- */
+        const quizQuestions = [
+            // 5 Soal Pemahaman Konsep
+            {
+                category: 'Bagian 1: Pemahaman Konsep',
+                q: 'Jika algoritma diibaratkan sebagai sebuah "resep masakan", maka Strategi Algoritmik paling tepat diibaratkan sebagai...',
+                options: [
+                    'Bahan-bahan mentah yang disiapkan sebelum memasak',
+                    'Pola pikir atau jurus utama untuk merancang resep agar efektif, efisien, dan optimal',
+                    'Peralatan dapur yang digunakan untuk menyajikan makanan',
+                    'Daftar harga menu masakan di sebuah restoran'
+                ],
+                answer: 1,
+                explanation: 'Sesuai bahan ajar, jika algoritma adalah resep masakan (urutan langkah logis), maka Strategi Algoritmik adalah pola pikir atau jurus utama untuk merancang resep tersebut.'
+            },
+            {
+                category: 'Bagian 1: Pemahaman Konsep',
+                q: 'Dalam ilmu komputer, kondisi tarik-menarik atau kompromi antara kecepatan waktu eksekusi program dan kapasitas ruang penyimpanan memori (RAM) disebut...',
+                options: [
+                    'Base case komputasi',
+                    'Infinite recursion',
+                    'Trade-off komputasi',
+                    'Brute force optimization'
+                ],
+                answer: 2,
+                explanation: 'Trade-off komputasi adalah kompromi antara kecepatan eksekusi program dan kapasitas ruang memori yang dibutuhkan.'
+            },
+            {
+                category: 'Bagian 1: Pemahaman Konsep',
+                q: 'Prinsip kerja utama dari strategi Greedy adalah...',
+                options: [
+                    'Memecah masalah menjadi sub-masalah lalu menyimpan hasilnya di dalam tabel',
+                    'Mengambil keputusan terbaik yang terlihat paling menguntungkan saat itu juga di setiap langkah tanpa memikirkan konsekuensi jangka panjang',
+                    'Memanggil fungsi dirinya sendiri hingga mencapai titik berhenti',
+                    'Mencoba seluruh kemungkinan kombinasi barang tanpa terkecuali'
+                ],
+                answer: 1,
+                explanation: 'Strategi Greedy (serakah/ambil untung terdekat) selalu memilih opsi terbaik sesaat pada setiap langkahnya demi kecepatan keputusan.'
+            },
+            {
+                category: 'Bagian 1: Pemahaman Konsep',
+                q: 'Apa tujuan utama dari persoalan Knapsack dalam perancangan algoritma?',
+                options: [
+                    'Mengurutkan data dari nilai terkecil ke terbesar secepat mungkin',
+                    'Memilih kombinasi barang untuk memaksimalkan total nilai/manfaat tanpa melebihi batas kapasitas wadah',
+                    'Menghitung posisi antrean dari orang paling belakang ke depan',
+                    'Menghapus seluruh catatan perhitungan agar memori tetap kosong'
+                ],
+                answer: 1,
+                explanation: 'Persoalan Knapsack bertujuan mengoptimalkan kombinasi barang bernilai/bermanfaat maksimal di dalam wadah berkapasitas terbatas.'
+            },
+            {
+                category: 'Bagian 1: Pemahaman Konsep',
+                q: 'Pada strategi Rekursi, apa yang akan terjadi jika sebuah fungsi tidak memiliki kondisi berhenti (base case)?',
+                options: [
+                    'Program langsung menghasilkan solusi paling optimal',
+                    'Penggunaan memori menjadi sangat hemat mendekati nol',
+                    'Fungsi akan memanggil dirinya sendiri tanpa henti hingga memori call stack penuh',
+                    'Strategi otomatis berubah menjadi Greedy'
+                ],
+                answer: 2,
+                explanation: 'Base case adalah titik berhenti paling sederhana. Tanpa base case, pemanggilan rekursif berlangsung tanpa henti dan memenuhi tumpukan memori (call stack).'
+            },
+
+            // 5 Soal Analisis Penerapan Strategi Algoritmik
+            {
+                category: 'Bagian 2: Analisis Penerapan Strategi',
+                q: 'Seorang kasir harus memberi kembalian Rp6.000, namun uang pecahan Rp1.000 habis sehingga hanya tersedia pecahan Rp5.000 dan Rp2.000. Jika kasir menggunakan strategi Greedy, apa yang terjadi?',
+                options: [
+                    'Kasir berhasil memberi 3 lembar Rp2.000 secara tepat',
+                    'Kasir mengambil 1 lembar Rp5.000 dan gagal memberi kembalian pas karena sisa Rp1.000 tidak tersedia',
+                    'Kasir memberi 1 lembar Rp5.000 dan 1 lembar Rp2.000 sehingga pas Rp6.000',
+                    'Kasir menyimpan catatan kembalian di dalam tabel memo'
+                ],
+                answer: 1,
+                explanation: 'Greedy langsung mengambil pecahan terbesar (Rp5.000), sehingga tersisa Rp1.000 yang tidak dapat dibayar dengan pecahan Rp2.000. Solusi optimalnya seharusnya 3 × Rp2.000.'
+            },
+            {
+                category: 'Bagian 2: Analisis Penerapan Strategi',
+                q: 'Kamu diminta mengisi teko air sebanyak 800 ml menggunakan gelas takar 500 ml, 400 ml, dan 100 ml. Berapa selisih jumlah tuangan antara strategi Greedy dengan solusi paling optimal?',
+                options: [
+                    'Greedy butuh 4 kali tuang, optimal butuh 2 kali tuang (selisih 2 kali tuang)',
+                    'Greedy butuh 2 kali tuang, optimal butuh 4 kali tuang (selisih 2 kali tuang)',
+                    'Keduanya sama-sama membutuhkan 3 kali tuang',
+                    'Greedy butuh 5 kali tuang, optimal butuh 1 kali tuang'
+                ],
+                answer: 0,
+                explanation: 'Greedy mengambil 500 ml + 100 ml + 100 ml + 100 ml (4 kali tuang), sedangkan solusi optimal cukup 400 ml + 400 ml (2 kali tuang).'
+            },
+            {
+                category: 'Bagian 2: Analisis Penerapan Strategi',
+                q: 'Untuk mengemas ransel kemah berkapasitas maksimal 5 kg, tersedia: Jaket tebal (3 kg, manfaat 8), Kompor portabel (3 kg, manfaat 7), Makanan siap saji (2 kg, manfaat 6), dan Powerbank (1 kg, manfaat 4). Kombinasi manakah yang paling optimal?',
+                options: [
+                    'Kompor portabel + Powerbank (total 4 kg, manfaat 11)',
+                    'Jaket tebal + Powerbank (total 4 kg, manfaat 12)',
+                    'Jaket tebal + Makanan siap saji (total 5 kg, manfaat 14)',
+                    'Kompor portabel + Makanan siap saji (total 5 kg, manfaat 13)'
+                ],
+                answer: 2,
+                explanation: 'Jaket tebal (3 kg, 8) + Makanan siap saji (2 kg, 6) memenuhi kapasitas pas 5 kg dan menghasilkan manfaat tertinggi sebesar 14 poin.'
+            },
+            {
+                category: 'Bagian 2: Analisis Penerapan Strategi',
+                q: 'Di meja terdapat 10 koin seribuan dengan catatan total Rp10.000. Ketika temanmu meletakkan 1 koin seribuan tambahan, kamu langsung menjumlahkan Rp10.000 + Rp1.000 = Rp11.000 tanpa menghitung dari koin pertama. Cara ini menerapkan prinsip...',
+                options: [
+                    'Rekursi murni tanpa base case',
+                    'Dynamic Programming dengan memanfaatkan hasil catatan sebelumnya',
+                    'Greedy dengan mengabaikan koin sebelumnya',
+                    'Brute force dari awal hingga akhir'
+                ],
+                answer: 1,
+                explanation: 'Dynamic Programming menyimpan hasil sub-masalah sebelumnya (Rp10.000) agar tidak perlu menghitung ulang dari awal ketika ada penambahan data baru.'
+            },
+            {
+                category: 'Bagian 2: Analisis Penerapan Strategi',
+                q: 'Dalam permainan Menara Hanoi dengan 4 cakram, pola penyelesaian rekursifnya dipecah menjadi...',
+                options: [
+                    'Memindahkan ke-4 cakram sekaligus ke tiang tujuan',
+                    'Memindahkan 3 cakram teratas ke tiang bantu, memindahkan cakram terbesar ke tiang tujuan, lalu memindahkan 3 cakram ke atas cakram terbesar',
+                    'Mengambil cakram terbesar terlebih dahulu menggunakan prinsip Greedy',
+                    'Menyimpan seluruh posisi cakram di dalam tabel anggaran'
+                ],
+                answer: 1,
+                explanation: 'Menara Hanoi memecah pemindahan N cakram menjadi pemindahan N-1 cakram ke tiang bantu, memindahkan cakram terbesar ke tujuan, lalu memindahkan kembali N-1 cakram tersebut.'
+            },
+
+            // 5 Soal Studi Kasus dan Justifikasi Efisiensi
+            {
+                category: 'Bagian 3: Studi Kasus & Justifikasi Efisiensi',
+                q: 'Sebuah aplikasi navigasi dirancang untuk ponsel spesifikasi rendah (RAM sangat terbatas) dan membutuhkan respons arah belokan secara instan di setiap persimpangan. Strategi apa yang paling tepat beserta justifikasinya?',
+                options: [
+                    'Dynamic Programming, karena tidak membutuhkan memori RAM sama sekali',
+                    'Greedy, karena waktu prosesnya sangat cepat dan konsumsi memorinya sangat hemat',
+                    'Rekursi murni, karena call stack tidak memakan memori',
+                    'Brute Force Knapsack, karena memeriksa seluruh jalan kota'
+                ],
+                answer: 1,
+                explanation: 'Greedy unggul dalam kecepatan eksekusi dan sangat hemat memori (minimal), sehingga cocok untuk perangkat berspesifikasi rendah meski berisiko rutenya kurang optimal.'
+            },
+            {
+                category: 'Bagian 3: Studi Kasus & Justifikasi Efisiensi',
+                q: 'Jika pengembang aplikasi navigasi ingin menjamin siswa selalu mendapatkan rute tercepat dari rumah ke sekolah tanpa terjebak jalan buntu, strategi mana yang harus dipilih dan apa konsekuensinya?',
+                options: [
+                    'Dynamic Programming, dengan konsekuensi membutuhkan kapasitas memori (RAM) lebih besar untuk menyimpan tabel persimpangan',
+                    'Greedy, dengan konsekuensi waktu eksekusi menjadi sangat lambat',
+                    'Rekursi murni, dengan konsekuensi tidak perlu menyimpan titik persimpangan',
+                    'Knapsack tanpa tabel, dengan konsekuensi tidak dapat menghitung jarak'
+                ],
+                answer: 0,
+                explanation: 'Dynamic Programming menjamin rute optimal dengan mencatat jarak terpendek tiap persimpangan ke dalam tabel memori, sehingga membutuhkan RAM lebih besar.'
+            },
+            {
+                category: 'Bagian 3: Studi Kasus & Justifikasi Efisiensi',
+                q: 'Dalam studi kasus mengatur paket kuota dengan anggaran maksimal Rp50.000: Paket Belajar 15 GB (Rp30.000), Streaming 12 GB (Rp25.000), Medsos 10 GB (Rp25.000), dan Paket Malam 8 GB (Rp15.000). Mengapa kombinasi Paket Belajar + Paket Malam (23 GB, Rp45.000) lebih optimal dibanding Streaming + Medsos (22 GB, Rp50.000)?',
+                options: [
+                    'Karena menghabiskan seluruh anggaran Rp50.000 hingga bersisa Rp0',
+                    'Karena menghasilkan total kuota lebih besar (23 GB > 22 GB) sekaligus lebih hemat biaya Rp5.000',
+                    'Karena hanya memilih satu jenis paket saja',
+                    'Karena menggunakan prinsip rekursi dalam membeli paket'
+                ],
+                answer: 1,
+                explanation: 'Optimasi Knapsack mencari total manfaat (kuota GB) maksimal dalam batas kapasitas (Rp50.000). Kombinasi 15 GB + 8 GB = 23 GB lebih tinggi daripada 12 GB + 10 GB = 22 GB.'
+            },
+            {
+                category: 'Bagian 3: Studi Kasus & Justifikasi Efisiensi',
+                q: 'Manakah pernyataan yang paling akurat mengenai perbandingan performa Rekursi Murni dibandingkan Dynamic Programming pada perhitungan berulang?',
+                options: [
+                    'Rekursi murni selalu lebih cepat daripada Dynamic Programming',
+                    'Rekursi murni cenderung lambat jika terjadi perhitungan berulang dan memakan memori call stack yang besar, sedangkan DP menghindari hitung ulang dengan tabel memo',
+                    'Dynamic Programming tidak membutuhkan memori sama sekali dibanding Rekursi',
+                    'Keduanya memiliki kecepatan dan penggunaan memori yang identik'
+                ],
+                answer: 1,
+                explanation: 'Sesuai tabel perbandingan bahan ajar, Rekursi murni lambat jika menghitung sub-masalah berulang dan memakan memori call stack, sedangkan DP mempercepat proses dengan menyimpan hasil di tabel.'
+            },
+            {
+                category: 'Bagian 3: Studi Kasus & Justifikasi Efisiensi',
+                q: 'Pada persoalan Knapsack dengan jumlah barang yang sangat banyak, mengapa pendekatan Dynamic Programming lebih disarankan daripada mencoba semua kombinasi satu per satu (Brute Force)?',
+                options: [
+                    'Karena Brute Force mengalami lonjakan kombinasi yang sangat tajam sehingga waktu eksekusinya menjadi sangat lambat',
+                    'Karena Brute Force membutuhkan memori tabel yang jauh lebih besar daripada DP',
+                    'Karena DP tidak pernah memeriksa kapasitas tas',
+                    'Karena Brute Force hanya berlaku untuk 2 jenis barang'
+                ],
+                answer: 0,
+                explanation: 'Saat jumlah barang bertambah, jumlah kombinasi pada Brute Force meningkat tajam sehingga waktu prosesnya lambat; DP mempercepatnya dengan menyimpan hasil sub-masalah kapasitas.'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScoreCount = 0;
+        let quizAnsweredCurrent = false;
+
+        function renderQuizQuestion() {
+            const qObj = quizQuestions[currentQuizIdx];
+            quizAnsweredCurrent = false;
+
+            document.getElementById('quiz-category-badge').textContent = qObj.category;
+            document.getElementById('quiz-current-num').textContent = currentQuizIdx + 1;
+            document.getElementById('quiz-progress-bar').style.width = (((currentQuizIdx + 1) / quizQuestions.length) * 100) + '%';
+            document.getElementById('quiz-question-text').textContent = `${currentQuizIdx + 1}. ${qObj.q}`;
+
+            const optionsList = document.getElementById('quiz-options-list');
+            optionsList.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-skybrand-500 hover:bg-skybrand-50/50 transition flex items-start gap-3 text-xs sm:text-sm font-medium text-slate-800';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-navy-900 font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="pt-0.5">${optText}</span>
+                `;
+                btn.onclick = () => selectQuizAnswer(idx, btn);
+                optionsList.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.add('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl text-sm transition flex items-center gap-2';
+            nextBtn.innerHTML = currentQuizIdx === quizQuestions.length - 1
+                ? 'Lihat Hasil Akhir <i class="fa-solid fa-flag-checkered"></i>'
+                : 'Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>';
+        }
+
+        function selectQuizAnswer(selectedIdx, btnEl) {
+            if (quizAnsweredCurrent) return;
+            quizAnsweredCurrent = true;
+
+            const qObj = quizQuestions[currentQuizIdx];
+            const isCorrect = selectedIdx === qObj.answer;
+            if (isCorrect) quizScoreCount++;
+
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            allBtns.forEach((b, i) => {
+                b.disabled = true;
+                b.classList.remove('hover:border-skybrand-500', 'hover:bg-skybrand-50/50');
+                if (i === qObj.answer) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                } else if (i === selectedIdx && !isCorrect) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+                }
+            });
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.remove('hidden');
+            if (isCorrect) {
+                expBox.className = 'mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm leading-relaxed';
+                expBox.innerHTML = `<strong class="text-emerald-700 block mb-1"><i class="fa-solid fa-circle-check mr-1"></i> Jawaban Benar!</strong>${qObj.explanation}`;
+            } else {
+                expBox.className = 'mt-5 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 text-xs sm:text-sm leading-relaxed';
+                expBox.innerHTML = `<strong class="text-rose-700 block mb-1"><i class="fa-solid fa-circle-xmark mr-1"></i> Jawaban Kurang Tepat!</strong>${qObj.explanation}`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = 'bg-navy-900 hover:bg-navy-800 text-white cursor-pointer font-bold px-6 py-3 rounded-xl text-sm transition flex items-center gap-2 shadow-md';
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizFinalResult();
+            }
+        }
+
+        function showQuizFinalResult() {
+            markMilestone('kuis_selesai');
+            document.getElementById('quiz-active-container').classList.add('hidden');
+            document.getElementById('quiz-result-container').classList.remove('hidden');
+
+            const finalScore = Math.round((quizScoreCount / quizQuestions.length) * 100);
+            document.getElementById('quiz-final-score').textContent = finalScore;
+
+            let predicate = '';
+            let summary = '';
+            if (finalScore >= 90) {
+                predicate = 'Predikat: Sangat Baik (Mahir Strategi Algoritmik)';
+                summary = `Luar biasa! Kamu menjawab ${quizScoreCount} dari 15 soal dengan benar. Kamu mampu menganalisis multi-solusi dan menjustifikasi efisiensi waktu serta memori dengan sangat tepat.`;
+            } else if (finalScore >= 75) {
+                predicate = 'Predikat: Baik (Kompeten)';
+                summary = `Bagus sekali! Kamu menjawab ${quizScoreCount} dari 15 soal dengan benar. Pemahamanmu mengenai Greedy, Knapsack, Dynamic Programming, dan Rekursi sudah kuat.`;
+            } else if (finalScore >= 60) {
+                predicate = 'Predikat: Cukup (Perlu Penguatan)';
+                summary = `Kamu menjawab ${quizScoreCount} dari 15 soal dengan benar. Coba ulas kembali simulasi Greedy, Knapsack, dan tabel perbandingan efisiensi untuk meningkatkan skormu.`;
+            } else {
+                predicate = 'Predikat: Perlu Bimbingan & Eksplorasi Ulang';
+                summary = `Kamu menjawab ${quizScoreCount} dari 15 soal dengan benar. Jangan menyerah! Ayo coba kembali simulasi interaktif di menu Materi lalu ulangi kuis ini.`;
+            }
+
+            document.getElementById('quiz-predicate-badge').textContent = predicate;
+            document.getElementById('quiz-summary-text').textContent = summary;
+            showToast(`Kuis selesai! Nilai akhir kamu: ${finalScore}`, 'success');
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScoreCount = 0;
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-active-container').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        /* -------------------------------------------------------------------------
+           11. MENU REFLEKSI PEMBELAJARAN
+        ------------------------------------------------------------------------- */
+        function saveReflection(e) {
+            e.preventDefault();
+            markMilestone('refleksi_selesai');
+            document.getElementById('reflection-saved-banner').classList.remove('hidden');
+            showToast('Refleksi pembelajaran berhasil disimpan!', 'success');
+        }
+
+        function copyReflectionText() {
+            const answers = [
+                'REFLEKSI PEMBELAJARAN - STRATEGI ALGORITMIK DASAR (KELAS XI)',
+                '1. Hal baru yang dipelajari: ' + (document.getElementById('ref-q1').value || '-'),
+                '2. Strategi paling mudah dipahami: ' + (document.getElementById('ref-q2').value || '-'),
+                '3. Mengapa solusi cepat belum tentu optimal: ' + (document.getElementById('ref-q3').value || '-'),
+                '4. Mengapa memori perlu dipertimbangkan: ' + (document.getElementById('ref-q4').value || '-'),
+                '5. Penerapan dalam kehidupan sehari-hari: ' + (document.getElementById('ref-q5').value || '-')
+            ].join('\n\n');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = answers;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Teks refleksi berhasil disalin ke papan klip!', 'info');
+        }
+
+        /* -------------------------------------------------------------------------
+           12. INISIALISASI SAAT HALAMAN DIMUAT
+        ------------------------------------------------------------------------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            navigateTo('beranda');
+            switchMateri(1);
+            setGreedyScenario('kasir18');
+            renderKnapsackCards();
+            resetDP();
+            resetQueueRecursion();
+            resetHanoi();
+            initLKPD1();
+            renderQuizQuestion();
+        });
+    </script>
+</body>
+</html>
